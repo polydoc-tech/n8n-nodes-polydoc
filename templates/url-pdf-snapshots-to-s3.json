@@ -1,0 +1,366 @@
+{
+	"name": "PolyDoc - Nightly web page PDF snapshots into S3-compatible storage",
+	"nodes": [
+		{
+			"parameters": {
+				"rule": {
+					"interval": [
+						{
+							"triggerAtHour": 3
+						}
+					]
+				}
+			},
+			"id": "c2c00000-0000-4000-8000-000000000001",
+			"name": "Every night at 03:00",
+			"type": "n8n-nodes-base.scheduleTrigger",
+			"typeVersion": 1.2,
+			"position": [
+				240,
+				320
+			]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "set-urls",
+							"name": "urls",
+							"value": "={{ [\"https://example.com/\", \"https://www.iana.org/help/example-domains\"] }}",
+							"type": "array"
+						},
+						{
+							"id": "set-bucket",
+							"name": "bucket",
+							"value": "my-snapshot-bucket",
+							"type": "string"
+						},
+						{
+							"id": "set-folder",
+							"name": "folder",
+							"value": "web-snapshots",
+							"type": "string"
+						},
+						{
+							"id": "set-alert",
+							"name": "alertEmail",
+							"value": "you@example.com",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "c2c00000-0000-4000-8000-000000000002",
+			"name": "Settings",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [
+				460,
+				320
+			]
+		},
+		{
+			"parameters": {
+				"jsCode": "const settings = $('Settings').first().json;\nconst day = new Date().toISOString().slice(0, 10);\n\n// The Code node sandbox has no URL class, so split host and path by hand.\nreturn settings.urls.map((raw) => {\n\tconst url = String(raw).trim();\n\tconst match = /^https?:\\/\\/([^/?#]+)([^?#]*)/i.exec(url);\n\tif (!match) throw new Error(`Not an http(s) URL in Settings > urls: ${url}`);\n\tconst slug = `${match[1]}${match[2]}`\n\t\t.replace(/\\/+$/, '')\n\t\t.replace(/[^a-zA-Z0-9.-]+/g, '_');\n\treturn {\n\t\tjson: {\n\t\t\turl,\n\t\t\tfileName: `${slug}.pdf`,\n\t\t\tobjectKey: `${settings.folder}/${day}/${slug}.pdf`,\n\t\t},\n\t};\n});",
+				"mode": "runOnceForAllItems"
+			},
+			"id": "c2c00000-0000-4000-8000-000000000003",
+			"name": "One item per page",
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [
+				680,
+				320
+			]
+		},
+		{
+			"parameters": {
+				"operation": "pdf",
+				"sourceType": "url",
+				"url": "={{ $json.url }}",
+				"pdfOptions": {
+					"format": "A4",
+					"printBackground": true
+				},
+				"deliveryMode": "download",
+				"binaryPropertyName": "data",
+				"additionalFields": {
+					"filename": "={{ $json.fileName }}",
+					"tag": "web-snapshot"
+				}
+			},
+			"id": "c2c00000-0000-4000-8000-000000000004",
+			"name": "Render page to PDF",
+			"type": "n8n-nodes-polydoc.polyDoc",
+			"typeVersion": 1,
+			"position": [
+				920,
+				320
+			],
+			"onError": "continueErrorOutput"
+		},
+		{
+			"parameters": {
+				"operation": "upload",
+				"bucketName": "={{ $('Settings').first().json.bucket }}",
+				"fileName": "={{ $('One item per page').item.json.objectKey }}",
+				"additionalFields": {}
+			},
+			"id": "c2c00000-0000-4000-8000-000000000005",
+			"name": "Upload snapshot",
+			"type": "n8n-nodes-base.s3",
+			"typeVersion": 1,
+			"position": [
+				1160,
+				220
+			]
+		},
+		{
+			"parameters": {
+				"jsCode": "const failed = $input.all().map((item, i) => {\n\tconst page = $('One item per page').itemMatching(i)?.json ?? {};\n\treturn `- ${page.url ?? 'unknown page'}: ${item.json.error}`;\n});\nreturn [{ json: { count: failed.length, lines: failed.join('\\n') } }];",
+				"mode": "runOnceForAllItems"
+			},
+			"id": "c2c00000-0000-4000-8000-000000000006",
+			"name": "List failed pages",
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [
+				1160,
+				540
+			]
+		},
+		{
+			"parameters": {
+				"fromEmail": "snapshots@example.com",
+				"toEmail": "={{ $('Settings').first().json.alertEmail }}",
+				"subject": "={{ $json.count }} page(s) not captured",
+				"emailFormat": "text",
+				"text": "=These pages were not captured tonight:\n\n{{ $json.lines }}\n\nThe other pages were uploaded as usual.",
+				"options": {}
+			},
+			"id": "c2c00000-0000-4000-8000-000000000007",
+			"name": "Email the failures",
+			"type": "n8n-nodes-base.emailSend",
+			"typeVersion": 2.1,
+			"position": [
+				1380,
+				540
+			]
+		},
+		{
+			"parameters": {
+				"content": "## Nightly web page PDF snapshots into S3-compatible storage\n\n**What it does:** Every night it renders each page on your list to PDF with PolyDoc, in a real browser with backgrounds, and uploads the files to a bucket under a dated folder (`web-snapshots/2026-12-11/...`). Pages that fail are collected into one email; the rest are stored as usual.\n\n**Who it's for:** Anyone who must keep a dated record of web pages: terms and prices, published notices, competitor pages, your own site before a release.\n\n### Setup\n1. List the pages in **Settings** (`urls`) and set bucket and folder.\n2. Add your **PolyDoc API** credential (free key at dashboard.polydoc.tech).\n3. Add an **S3** credential: AWS, or any S3-compatible storage with its endpoint.\n4. Add an **SMTP** credential for the failure email.\n\nStart free: https://polydoc.tech",
+				"height": 440,
+				"width": 1400
+			},
+			"id": "c2c00000-0000-4000-8000-000000000008",
+			"name": "Read me first",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				200,
+				-400
+			]
+		},
+		{
+			"parameters": {
+				"content": "## 1. Schedule & pages\nRuns at 03:00. The page list lives in **Settings**.",
+				"height": 260,
+				"width": 420,
+				"color": 4
+			},
+			"id": "c2c00000-0000-4000-8000-000000000009",
+			"name": "Section: Schedule",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				200,
+				180
+			]
+		},
+		{
+			"parameters": {
+				"content": "## 2. Split\nOne item per page, each with a dated object key.",
+				"height": 260,
+				"width": 220,
+				"color": 4
+			},
+			"id": "c2c00000-0000-4000-8000-00000000000a",
+			"name": "Section: Split",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				640,
+				180
+			]
+		},
+		{
+			"parameters": {
+				"content": "## 3. Render, store, report\nOne PDF per page. Failures take the lower path into one email. For PDF/A copies, add `pdf.pdfa` in *Advanced (JSON)*.",
+				"height": 380,
+				"width": 440,
+				"color": 4
+			},
+			"id": "c2c00000-0000-4000-8000-00000000000b",
+			"name": "Section: Render",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				880,
+				80
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Add your URLs** to `urls`, plus bucket and folder.",
+				"height": 110,
+				"width": 200,
+				"color": 7
+			},
+			"id": "c2c00000-0000-4000-8000-00000000000c",
+			"name": "Setup: pages",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				420,
+				480
+			]
+		},
+		{
+			"parameters": {
+				"content": "Key: folder/YYYY-MM-DD/host_path.pdf",
+				"height": 110,
+				"width": 220,
+				"color": 7
+			},
+			"id": "c2c00000-0000-4000-8000-00000000000d",
+			"name": "Note: object key",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				640,
+				480
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Add your PolyDoc API credential.**",
+				"height": 110,
+				"width": 170,
+				"color": 7
+			},
+			"id": "c2c00000-0000-4000-8000-00000000000e",
+			"name": "Setup: PolyDoc key",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				880,
+				480
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Add an S3 credential.** Set the endpoint for non-AWS storage.",
+				"height": 130,
+				"width": 220,
+				"color": 7
+			},
+			"id": "c2c00000-0000-4000-8000-00000000000f",
+			"name": "Setup: S3",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				1340,
+				220
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Add an SMTP credential**, or swap this node for Slack.",
+				"height": 110,
+				"width": 220,
+				"color": 7
+			},
+			"id": "c2c00000-0000-4000-8000-000000000010",
+			"name": "Setup: email",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				1520,
+				540
+			]
+		}
+	],
+	"connections": {
+		"Every night at 03:00": {
+			"main": [
+				[
+					{
+						"node": "Settings",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Settings": {
+			"main": [
+				[
+					{
+						"node": "One item per page",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"One item per page": {
+			"main": [
+				[
+					{
+						"node": "Render page to PDF",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Render page to PDF": {
+			"main": [
+				[
+					{
+						"node": "Upload snapshot",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "List failed pages",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"List failed pages": {
+			"main": [
+				[
+					{
+						"node": "Email the failures",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"active": false,
+	"settings": {
+		"executionOrder": "v1"
+	},
+	"pinData": {},
+	"meta": {}
+}
