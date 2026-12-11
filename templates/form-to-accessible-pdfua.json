@@ -105,7 +105,7 @@
 			"type": "n8n-nodes-base.set",
 			"typeVersion": 3.4,
 			"position": [
-				460,
+				464,
 				320
 			]
 		},
@@ -119,7 +119,7 @@
 			"type": "n8n-nodes-base.code",
 			"typeVersion": 2,
 			"position": [
-				680,
+				688,
 				320
 			]
 		},
@@ -149,7 +149,7 @@
 			"type": "n8n-nodes-polydoc.polyDoc",
 			"typeVersion": 1,
 			"position": [
-				920,
+				928,
 				320
 			],
 			"onError": "continueErrorOutput"
@@ -170,8 +170,8 @@
 			"type": "n8n-nodes-base.emailSend",
 			"typeVersion": 2.1,
 			"position": [
-				1160,
-				220
+				1168,
+				224
 			]
 		},
 		{
@@ -188,8 +188,8 @@
 			"type": "n8n-nodes-base.emailSend",
 			"typeVersion": 2.1,
 			"position": [
-				1160,
-				540
+				1168,
+				544
 			]
 		},
 		{
@@ -203,14 +203,14 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				200,
-				-460
+				208,
+				-464
 			]
 		},
 		{
 			"parameters": {
 				"content": "## 1. Collect\nThe form asks for name, email, session and any access requirements.",
-				"height": 260,
+				"height": 292,
 				"width": 420,
 				"color": 4
 			},
@@ -219,14 +219,14 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				200,
-				180
+				208,
+				176
 			]
 		},
 		{
 			"parameters": {
 				"content": "## 2. Write the letter\nEscaped input, semantic HTML.",
-				"height": 260,
+				"height": 292,
 				"width": 220,
 				"color": 4
 			},
@@ -236,13 +236,13 @@
 			"typeVersion": 1,
 			"position": [
 				640,
-				180
+				176
 			]
 		},
 		{
 			"parameters": {
 				"content": "## 3. Render, verify, send\nPDF/UA-1 with `verify: true` (in *Advanced (JSON)*). A failure takes the lower path.",
-				"height": 380,
+				"height": 412,
 				"width": 440,
 				"color": 4
 			},
@@ -258,8 +258,8 @@
 		{
 			"parameters": {
 				"content": "**Edit Settings**: event details and the letter's language.",
-				"height": 110,
-				"width": 200,
+				"height": 80,
+				"width": 168,
 				"color": 7
 			},
 			"id": "b2c00000-0000-4000-8000-00000000000b",
@@ -267,15 +267,15 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				420,
+				432,
 				480
 			]
 		},
 		{
 			"parameters": {
 				"content": "**Keep it checkable.** No decorative images or CSS backgrounds: they are not tagged and fail the check.",
-				"height": 150,
-				"width": 220,
+				"height": 102,
+				"width": 204,
 				"color": 7
 			},
 			"id": "b2c00000-0000-4000-8000-00000000000c",
@@ -290,7 +290,7 @@
 		{
 			"parameters": {
 				"content": "**Add your PolyDoc API credential** with sandbox mode off: the sandbox watermark fails the PDF/UA check.",
-				"height": 170,
+				"height": 138,
 				"width": 170,
 				"color": 7
 			},
@@ -300,14 +300,14 @@
 			"typeVersion": 1,
 			"position": [
 				880,
-				480
+				512
 			]
 		},
 		{
 			"parameters": {
 				"content": "**Add an SMTP credential.** The PDF goes to the address from the form.",
-				"height": 130,
-				"width": 220,
+				"height": 98,
+				"width": 172,
 				"color": 7
 			},
 			"id": "b2c00000-0000-4000-8000-00000000000e",
@@ -315,15 +315,15 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				1340,
-				220
+				1360,
+				224
 			]
 		},
 		{
 			"parameters": {
 				"content": "**Check failed.** The API returned 422, so no PDF exists. The organiser gets the reason.",
-				"height": 130,
-				"width": 240,
+				"height": 80,
+				"width": 224,
 				"color": 7
 			},
 			"id": "b2c00000-0000-4000-8000-00000000000f",
@@ -331,8 +331,8 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				1310,
-				540
+				1360,
+				560
 			]
 		}
 	],

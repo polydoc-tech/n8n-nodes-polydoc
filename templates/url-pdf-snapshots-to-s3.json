@@ -57,7 +57,7 @@
 			"type": "n8n-nodes-base.set",
 			"typeVersion": 3.4,
 			"position": [
-				460,
+				464,
 				320
 			]
 		},
@@ -71,7 +71,7 @@
 			"type": "n8n-nodes-base.code",
 			"typeVersion": 2,
 			"position": [
-				680,
+				688,
 				320
 			]
 		},
@@ -96,7 +96,7 @@
 			"type": "n8n-nodes-polydoc.polyDoc",
 			"typeVersion": 1,
 			"position": [
-				920,
+				928,
 				320
 			],
 			"onError": "continueErrorOutput"
@@ -113,8 +113,8 @@
 			"type": "n8n-nodes-base.s3",
 			"typeVersion": 1,
 			"position": [
-				1160,
-				220
+				1168,
+				224
 			]
 		},
 		{
@@ -127,8 +127,8 @@
 			"type": "n8n-nodes-base.code",
 			"typeVersion": 2,
 			"position": [
-				1160,
-				540
+				1168,
+				544
 			]
 		},
 		{
@@ -145,8 +145,8 @@
 			"type": "n8n-nodes-base.emailSend",
 			"typeVersion": 2.1,
 			"position": [
-				1380,
-				540
+				1376,
+				544
 			]
 		},
 		{
@@ -160,14 +160,14 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				200,
+				208,
 				-400
 			]
 		},
 		{
 			"parameters": {
 				"content": "## 1. Schedule & pages\nRuns at 03:00. The page list lives in **Settings**.",
-				"height": 260,
+				"height": 292,
 				"width": 420,
 				"color": 4
 			},
@@ -176,14 +176,14 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				200,
-				180
+				208,
+				176
 			]
 		},
 		{
 			"parameters": {
 				"content": "## 2. Split\nOne item per page, each with a dated object key.",
-				"height": 260,
+				"height": 292,
 				"width": 220,
 				"color": 4
 			},
@@ -193,13 +193,13 @@
 			"typeVersion": 1,
 			"position": [
 				640,
-				180
+				176
 			]
 		},
 		{
 			"parameters": {
 				"content": "## 3. Render, store, report\nOne PDF per page. Failures take the lower path into one email. For PDF/A copies, add `pdf.pdfa` in *Advanced (JSON)*.",
-				"height": 380,
+				"height": 396,
 				"width": 440,
 				"color": 4
 			},
@@ -216,7 +216,7 @@
 			"parameters": {
 				"content": "**Add your URLs** to `urls`, plus bucket and folder.",
 				"height": 110,
-				"width": 200,
+				"width": 184,
 				"color": 7
 			},
 			"id": "c2c00000-0000-4000-8000-00000000000c",
@@ -224,7 +224,7 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				420,
+				416,
 				480
 			]
 		},
@@ -232,7 +232,7 @@
 			"parameters": {
 				"content": "Key: folder/YYYY-MM-DD/host_path.pdf",
 				"height": 110,
-				"width": 220,
+				"width": 172,
 				"color": 7
 			},
 			"id": "c2c00000-0000-4000-8000-00000000000d",
@@ -240,14 +240,14 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				640,
+				656,
 				480
 			]
 		},
 		{
 			"parameters": {
 				"content": "**Add your PolyDoc API credential.**",
-				"height": 110,
+				"height": 94,
 				"width": 170,
 				"color": 7
 			},
@@ -257,13 +257,13 @@
 			"typeVersion": 1,
 			"position": [
 				880,
-				480
+				496
 			]
 		},
 		{
 			"parameters": {
 				"content": "**Add an S3 credential.** Set the endpoint for non-AWS storage.",
-				"height": 130,
+				"height": 82,
 				"width": 220,
 				"color": 7
 			},
@@ -272,15 +272,15 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				1340,
-				220
+				1360,
+				224
 			]
 		},
 		{
 			"parameters": {
 				"content": "**Add an SMTP credential**, or swap this node for Slack.",
-				"height": 110,
-				"width": 220,
+				"height": 80,
+				"width": 156,
 				"color": 7
 			},
 			"id": "c2c00000-0000-4000-8000-000000000010",
@@ -288,8 +288,8 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				1520,
-				540
+				1568,
+				544
 			]
 		}
 	],

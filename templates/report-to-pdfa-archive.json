@@ -77,7 +77,7 @@
 			"type": "n8n-nodes-base.set",
 			"typeVersion": 3.4,
 			"position": [
-				460,
+				464,
 				320
 			]
 		},
@@ -91,7 +91,7 @@
 			"type": "n8n-nodes-base.code",
 			"typeVersion": 2,
 			"position": [
-				680,
+				688,
 				320
 			]
 		},
@@ -105,7 +105,7 @@
 			"type": "n8n-nodes-base.code",
 			"typeVersion": 2,
 			"position": [
-				900,
+				896,
 				320
 			]
 		},
@@ -136,7 +136,7 @@
 			"type": "n8n-nodes-polydoc.polyDoc",
 			"typeVersion": 1,
 			"position": [
-				1140,
+				1136,
 				320
 			],
 			"onError": "continueErrorOutput"
@@ -153,8 +153,8 @@
 			"type": "n8n-nodes-base.s3",
 			"typeVersion": 1,
 			"position": [
-				1380,
-				220
+				1376,
+				224
 			]
 		},
 		{
@@ -171,8 +171,8 @@
 			"type": "n8n-nodes-base.emailSend",
 			"typeVersion": 2.1,
 			"position": [
-				1380,
-				540
+				1376,
+				544
 			]
 		},
 		{
@@ -186,14 +186,14 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				200,
+				208,
 				-400
 			]
 		},
 		{
 			"parameters": {
 				"content": "## 1. Schedule & settings\nRuns on the 1st at 06:00. Every value you may change sits in **Settings**.",
-				"height": 260,
+				"height": 292,
 				"width": 420,
 				"color": 4
 			},
@@ -202,14 +202,14 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				200,
-				180
+				208,
+				176
 			]
 		},
 		{
 			"parameters": {
 				"content": "## 2. Build the report\nFetch the figures, then turn them into one HTML page with totals and a table.",
-				"height": 260,
+				"height": 292,
 				"width": 420,
 				"color": 4
 			},
@@ -219,13 +219,13 @@
 			"typeVersion": 1,
 			"position": [
 				640,
-				180
+				176
 			]
 		},
 		{
 			"parameters": {
 				"content": "## 3. Render, verify, archive\nPDF/A-3b with `verify: true` (in *Advanced (JSON)*). A failure takes the lower path.",
-				"height": 380,
+				"height": 412,
 				"width": 460,
 				"color": 4
 			},
@@ -234,14 +234,14 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				1080,
+				1088,
 				80
 			]
 		},
 		{
 			"parameters": {
 				"content": "**Edit Settings**: bucket, folder and alert email.",
-				"height": 110,
+				"height": 80,
 				"width": 200,
 				"color": 7
 			},
@@ -250,14 +250,14 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				420,
+				416,
 				480
 			]
 		},
 		{
 			"parameters": {
 				"content": "**Replace this node** with your database, sheet or API. Keep the fields region, orders, revenue, or adapt the HTML.",
-				"height": 110,
+				"height": 80,
 				"width": 380,
 				"color": 7
 			},
@@ -273,7 +273,7 @@
 		{
 			"parameters": {
 				"content": "**Add your PolyDoc API credential.**",
-				"height": 110,
+				"height": 80,
 				"width": 170,
 				"color": 7
 			},
@@ -282,14 +282,14 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				1100,
-				480
+				1104,
+				512
 			]
 		},
 		{
 			"parameters": {
 				"content": "**Add an S3 credential.** The object key is folder/YYYY-MM-name.pdf.",
-				"height": 130,
+				"height": 82,
 				"width": 200,
 				"color": 7
 			},
@@ -298,15 +298,15 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				1560,
-				220
+				1568,
+				224
 			]
 		},
 		{
 			"parameters": {
 				"content": "**Check failed.** veraPDF rejected the file (HTTP 422), so no PDF exists. Add an SMTP credential to get the reason by email.",
-				"height": 150,
-				"width": 260,
+				"height": 102,
+				"width": 244,
 				"color": 7
 			},
 			"id": "a2c00000-0000-4000-8000-000000000010",
@@ -314,8 +314,8 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				1530,
-				540
+				1568,
+				544
 			]
 		}
 	],
