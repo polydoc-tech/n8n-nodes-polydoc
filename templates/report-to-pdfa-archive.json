@@ -1,0 +1,392 @@
+{
+	"name": "PolyDoc - Monthly report to a verified PDF/A-3b archive copy",
+	"nodes": [
+		{
+			"parameters": {
+				"rule": {
+					"interval": [
+						{
+							"field": "months",
+							"triggerAtDayOfMonth": 1,
+							"triggerAtHour": 6
+						}
+					]
+				}
+			},
+			"id": "a2c00000-0000-4000-8000-000000000001",
+			"name": "Monthly on the 1st",
+			"type": "n8n-nodes-base.scheduleTrigger",
+			"typeVersion": 1.2,
+			"position": [
+				240,
+				320
+			]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "set-company",
+							"name": "company",
+							"value": "Acme Trading GmbH",
+							"type": "string"
+						},
+						{
+							"id": "set-report",
+							"name": "reportName",
+							"value": "Monthly sales report",
+							"type": "string"
+						},
+						{
+							"id": "set-currency",
+							"name": "currency",
+							"value": "EUR",
+							"type": "string"
+						},
+						{
+							"id": "set-bucket",
+							"name": "bucket",
+							"value": "my-archive-bucket",
+							"type": "string"
+						},
+						{
+							"id": "set-folder",
+							"name": "folder",
+							"value": "reports/sales",
+							"type": "string"
+						},
+						{
+							"id": "set-slug",
+							"name": "fileSlug",
+							"value": "sales-report",
+							"type": "string"
+						},
+						{
+							"id": "set-alert",
+							"name": "alertEmail",
+							"value": "finance@example.com",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "a2c00000-0000-4000-8000-000000000002",
+			"name": "Settings",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [
+				460,
+				320
+			]
+		},
+		{
+			"parameters": {
+				"jsCode": "// Sample figures so the workflow runs on import. Replace this node with your\n// real source: Postgres, MySQL, Google Sheets, Airtable or an HTTP API.\nconst rows = [\n\t{ region: 'North', orders: 412, revenue: 48210.5 },\n\t{ region: 'South', orders: 287, revenue: 31944.0 },\n\t{ region: 'East', orders: 351, revenue: 40118.75 },\n\t{ region: 'West', orders: 198, revenue: 22870.2 },\n];\nreturn rows.map((row) => ({ json: row }));",
+				"mode": "runOnceForAllItems"
+			},
+			"id": "a2c00000-0000-4000-8000-000000000003",
+			"name": "Load sales figures",
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [
+				680,
+				320
+			]
+		},
+		{
+			"parameters": {
+				"jsCode": "\tconst settings = $('Settings').first().json;\n\tconst rows = $input.all().map((item) => item.json);\n\n\t// The report covers the previous calendar month.\n\tconst now = new Date();\n\tconst period = new Date(now.getFullYear(), now.getMonth() - 1, 1);\n\tconst periodLabel = period.toLocaleString('en-GB', { month: 'long', year: 'numeric' });\n\tconst periodKey = `${period.getFullYear()}-${String(period.getMonth() + 1).padStart(2, '0')}`;\n\n\tconst esc = (v) =>\n\t\tString(v).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n\tconst money = (n) => n.toLocaleString('en-GB', { style: 'currency', currency: settings.currency });\n\n\tconst totalOrders = rows.reduce((sum, r) => sum + r.orders, 0);\n\tconst totalRevenue = rows.reduce((sum, r) => sum + r.revenue, 0);\n\tconst best = Math.max(...rows.map((r) => r.revenue));\n\n\tconst tableRows = rows\n\t\t.map(\n\t\t\t(r) => `<tr>\n        <th scope=\"row\">${esc(r.region)}</th>\n        <td>${r.orders}</td>\n        <td>${money(r.revenue)}</td>\n        <td><div class=\"bar\" style=\"width:${Math.round((r.revenue / best) * 100)}%\"></div></td>\n      </tr>`,\n\t\t)\n\t\t.join('');\n\n\tconst title = `${settings.reportName} - ${periodLabel}`;\n\tconst html = `<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>${esc(title)}</title>\n<style>\n  body { font-family: Helvetica, Arial, sans-serif; color: #1f2937; margin: 0; }\n  header { border-bottom: 3px solid #1e3a8a; padding-bottom: 12px; margin-bottom: 24px; }\n  h1 { font-size: 22px; margin: 0 0 4px; color: #1e3a8a; }\n  .meta { font-size: 12px; color: #4b5563; }\n  .kpis { display: flex; gap: 16px; margin-bottom: 24px; }\n  .kpi { flex: 1; border: 1px solid #d1d5db; padding: 12px; }\n  .kpi strong { display: block; font-size: 20px; color: #111827; }\n  table { width: 100%; border-collapse: collapse; font-size: 13px; }\n  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; }\n  thead th { background: #eef2ff; color: #1e3a8a; }\n  .bar { height: 10px; background: #3b82f6; }\n  footer { margin-top: 32px; font-size: 11px; color: #6b7280; }\n</style>\n</head>\n<body>\n<header>\n  <h1>${esc(title)}</h1>\n  <div class=\"meta\">${esc(settings.company)} - generated ${esc(now.toISOString().slice(0, 10))}</div>\n</header>\n<section class=\"kpis\">\n  <div class=\"kpi\">Orders<strong>${totalOrders}</strong></div>\n  <div class=\"kpi\">Revenue<strong>${money(totalRevenue)}</strong></div>\n  <div class=\"kpi\">Regions<strong>${rows.length}</strong></div>\n</section>\n<h2>Revenue by region</h2>\n<table>\n  <thead><tr><th scope=\"col\">Region</th><th scope=\"col\">Orders</th><th scope=\"col\">Revenue</th><th scope=\"col\">Share of best region</th></tr></thead>\n  <tbody>${tableRows}</tbody>\n</table>\n<footer>Archive copy, PDF/A-3b, checked with veraPDF at generation time.</footer>\n</body>\n</html>`;\n\n\treturn [\n\t\t{\n\t\t\tjson: {\n\t\t\t\thtml,\n\t\t\t\ttitle,\n\t\t\t\tobjectKey: `${settings.folder}/${periodKey}-${settings.fileSlug}.pdf`,\n\t\t\t\tfileName: `${periodKey}-${settings.fileSlug}.pdf`,\n\t\t\t},\n\t\t},\n\t];",
+				"mode": "runOnceForAllItems"
+			},
+			"id": "a2c00000-0000-4000-8000-000000000004",
+			"name": "Build report HTML",
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [
+				900,
+				320
+			]
+		},
+		{
+			"parameters": {
+				"operation": "pdf",
+				"sourceType": "html",
+				"html": "={{ $json.html }}",
+				"pdfOptions": {
+					"format": "A4",
+					"printBackground": true,
+					"outline": true,
+					"marginTop": "15mm",
+					"marginRight": "15mm",
+					"marginBottom": "15mm",
+					"marginLeft": "15mm"
+				},
+				"deliveryMode": "download",
+				"binaryPropertyName": "data",
+				"additionalFields": {
+					"filename": "={{ $json.fileName }}",
+					"tag": "pdfa-archive",
+					"advancedOptions": "{\n  \"pdf\": {\n    \"pdfa\": { \"level\": \"3b\", \"verify\": true }\n  }\n}"
+				}
+			},
+			"id": "a2c00000-0000-4000-8000-000000000005",
+			"name": "Render PDF/A-3b and verify",
+			"type": "n8n-nodes-polydoc.polyDoc",
+			"typeVersion": 1,
+			"position": [
+				1140,
+				320
+			],
+			"onError": "continueErrorOutput"
+		},
+		{
+			"parameters": {
+				"operation": "upload",
+				"bucketName": "={{ $('Settings').first().json.bucket }}",
+				"fileName": "={{ $('Build report HTML').first().json.objectKey }}",
+				"additionalFields": {}
+			},
+			"id": "a2c00000-0000-4000-8000-000000000006",
+			"name": "Store in archive bucket",
+			"type": "n8n-nodes-base.s3",
+			"typeVersion": 1,
+			"position": [
+				1380,
+				220
+			]
+		},
+		{
+			"parameters": {
+				"fromEmail": "reports@example.com",
+				"toEmail": "={{ $('Settings').first().json.alertEmail }}",
+				"subject": "=PDF/A check failed: {{ $('Build report HTML').first().json.title }}",
+				"emailFormat": "text",
+				"text": "=The monthly report did not pass the PDF/A-3b check, so nothing was archived.\n\nError: {{ $json.error }}\n\nFix the report HTML and run the workflow again.",
+				"options": {}
+			},
+			"id": "a2c00000-0000-4000-8000-000000000007",
+			"name": "Alert: not archived",
+			"type": "n8n-nodes-base.emailSend",
+			"typeVersion": 2.1,
+			"position": [
+				1380,
+				540
+			]
+		},
+		{
+			"parameters": {
+				"content": "## Monthly report to a verified PDF/A-3b archive copy\n\n**What it does:** On the 1st of each month it builds last month's sales report as HTML, renders it with PolyDoc as **PDF/A-3b**, has PolyDoc check the file with **veraPDF**, and stores it in an S3-compatible archive bucket. A file that fails the check is never stored: you get an email with the reason instead.\n\n**Who it's for:** Finance and operations teams who must keep reports in an archival PDF format (retention rules, audits) and want proof at generation time rather than a spot check later.\n\n### Setup\n1. Edit **Settings**: company, report name, bucket, folder, alert email.\n2. Replace **Load sales figures** with your real data source.\n3. Add your **PolyDoc API** credential (free key at dashboard.polydoc.tech).\n4. Add an **S3** credential (AWS or any S3-compatible storage; set its endpoint) and an **SMTP** credential.\n\nStart free: https://polydoc.tech",
+				"height": 440,
+				"width": 1420
+			},
+			"id": "a2c00000-0000-4000-8000-000000000008",
+			"name": "Read me first",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				200,
+				-400
+			]
+		},
+		{
+			"parameters": {
+				"content": "## 1. Schedule & settings\nRuns on the 1st at 06:00. Every value you may change sits in **Settings**.",
+				"height": 260,
+				"width": 420,
+				"color": 4
+			},
+			"id": "a2c00000-0000-4000-8000-000000000009",
+			"name": "Section: Schedule",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				200,
+				180
+			]
+		},
+		{
+			"parameters": {
+				"content": "## 2. Build the report\nFetch the figures, then turn them into one HTML page with totals and a table.",
+				"height": 260,
+				"width": 420,
+				"color": 4
+			},
+			"id": "a2c00000-0000-4000-8000-00000000000a",
+			"name": "Section: Build",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				640,
+				180
+			]
+		},
+		{
+			"parameters": {
+				"content": "## 3. Render, verify, archive\nPDF/A-3b with `verify: true` (in *Advanced (JSON)*). A failure takes the lower path.",
+				"height": 380,
+				"width": 460,
+				"color": 4
+			},
+			"id": "a2c00000-0000-4000-8000-00000000000b",
+			"name": "Section: Render",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				1080,
+				80
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Edit Settings**: bucket, folder and alert email.",
+				"height": 110,
+				"width": 200,
+				"color": 7
+			},
+			"id": "a2c00000-0000-4000-8000-00000000000c",
+			"name": "Setup: settings",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				420,
+				480
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Replace this node** with your database, sheet or API. Keep the fields region, orders, revenue, or adapt the HTML.",
+				"height": 110,
+				"width": 380,
+				"color": 7
+			},
+			"id": "a2c00000-0000-4000-8000-00000000000d",
+			"name": "Setup: data source",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				640,
+				480
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Add your PolyDoc API credential.**",
+				"height": 110,
+				"width": 170,
+				"color": 7
+			},
+			"id": "a2c00000-0000-4000-8000-00000000000e",
+			"name": "Setup: PolyDoc key",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				1100,
+				480
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Add an S3 credential.** The object key is folder/YYYY-MM-name.pdf.",
+				"height": 130,
+				"width": 200,
+				"color": 7
+			},
+			"id": "a2c00000-0000-4000-8000-00000000000f",
+			"name": "Setup: S3",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				1560,
+				220
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Check failed.** veraPDF rejected the file (HTTP 422), so no PDF exists. Add an SMTP credential to get the reason by email.",
+				"height": 150,
+				"width": 260,
+				"color": 7
+			},
+			"id": "a2c00000-0000-4000-8000-000000000010",
+			"name": "Note: not archived",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				1530,
+				540
+			]
+		}
+	],
+	"connections": {
+		"Monthly on the 1st": {
+			"main": [
+				[
+					{
+						"node": "Settings",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Settings": {
+			"main": [
+				[
+					{
+						"node": "Load sales figures",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Load sales figures": {
+			"main": [
+				[
+					{
+						"node": "Build report HTML",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Build report HTML": {
+			"main": [
+				[
+					{
+						"node": "Render PDF/A-3b and verify",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Render PDF/A-3b and verify": {
+			"main": [
+				[
+					{
+						"node": "Store in archive bucket",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "Alert: not archived",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"active": false,
+	"settings": {
+		"executionOrder": "v1"
+	},
+	"pinData": {},
+	"meta": {}
+}

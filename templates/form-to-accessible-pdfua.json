@@ -1,0 +1,411 @@
+{
+	"name": "PolyDoc - Form submission to an accessible PDF/UA confirmation",
+	"nodes": [
+		{
+			"parameters": {
+				"formTitle": "Event registration",
+				"formDescription": "Register for the event. You will receive an accessible PDF confirmation by email.",
+				"formFields": {
+					"values": [
+						{
+							"fieldLabel": "Full name",
+							"requiredField": true
+						},
+						{
+							"fieldLabel": "Email",
+							"fieldType": "email",
+							"requiredField": true
+						},
+						{
+							"fieldLabel": "Session",
+							"fieldType": "dropdown",
+							"fieldOptions": {
+								"values": [
+									{
+										"option": "Morning (10:00 to 12:30)"
+									},
+									{
+										"option": "Afternoon (14:00 to 16:30)"
+									}
+								]
+							},
+							"requiredField": true
+						},
+						{
+							"fieldLabel": "Access requirements",
+							"fieldType": "textarea",
+							"placeholder": "Step-free access, sign language interpretation, ..."
+						}
+					]
+				},
+				"options": {
+					"respondWithOptions": {
+						"values": {
+							"formSubmittedText": "Thank you. Your confirmation is on its way by email."
+						}
+					}
+				}
+			},
+			"id": "b2c00000-0000-4000-8000-000000000001",
+			"name": "Registration form",
+			"type": "n8n-nodes-base.formTrigger",
+			"typeVersion": 2.2,
+			"position": [
+				240,
+				320
+			],
+			"webhookId": "b2c00000-0000-4000-8000-0000000000f0"
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "set-org",
+							"name": "organiser",
+							"value": "Example Community Association",
+							"type": "string"
+						},
+						{
+							"id": "set-orgmail",
+							"name": "organiserEmail",
+							"value": "events@example.com",
+							"type": "string"
+						},
+						{
+							"id": "set-event",
+							"name": "eventName",
+							"value": "Open Day 2027",
+							"type": "string"
+						},
+						{
+							"id": "set-date",
+							"name": "eventDate",
+							"value": "14 March 2027",
+							"type": "string"
+						},
+						{
+							"id": "set-venue",
+							"name": "venue",
+							"value": "Town Hall, Main Street 1",
+							"type": "string"
+						},
+						{
+							"id": "set-lang",
+							"name": "language",
+							"value": "en",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "b2c00000-0000-4000-8000-000000000002",
+			"name": "Settings",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [
+				460,
+				320
+			]
+		},
+		{
+			"parameters": {
+				"jsCode": "\tconst form = $('Registration form').first().json;\n\tconst settings = $('Settings').first().json;\n\n\tconst esc = (v) =>\n\t\tString(v ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n\n\tconst name = String(form['Full name'] ?? '').trim();\n\tconst email = String(form['Email'] ?? '').trim();\n\tconst session = String(form['Session'] ?? '').trim();\n\tconst needs = String(form['Access requirements'] ?? '').trim();\n\n\tconst details = [\n\t\t['Name', name],\n\t\t['Email', email],\n\t\t['Event', settings.eventName],\n\t\t['Date', settings.eventDate],\n\t\t['Venue', settings.venue],\n\t\t['Session', session],\n\t\t['Access requirements', needs || 'None given'],\n\t];\n\n\tconst title = `Registration confirmation: ${settings.eventName}`;\n\t// PDF/UA: a language, a title, real headings, a table with header cells,\n\t// and no decorative images (an untagged image fails the veraPDF check).\n\tconst html = `<!DOCTYPE html>\n<html lang=\"${esc(settings.language)}\">\n<head>\n<meta charset=\"utf-8\">\n<title>${esc(title)}</title>\n<style>\n  body { font-family: Helvetica, Arial, sans-serif; font-size: 13pt; line-height: 1.5; color: #111827; }\n  h1 { font-size: 20pt; color: #1e3a8a; margin-bottom: 4px; }\n  h2 { font-size: 14pt; margin-top: 28px; }\n  table { border-collapse: collapse; width: 100%; }\n  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #9ca3af; vertical-align: top; }\n  th { width: 35%; }\n</style>\n</head>\n<body>\n<h1>${esc(title)}</h1>\n<p>Dear ${esc(name)}, thank you for registering. This letter confirms your place.</p>\n<h2>Your registration</h2>\n<table>\n  <caption>Registration details</caption>\n  <tbody>\n    ${details.map(([label, value]) => `<tr><th scope=\"row\">${esc(label)}</th><td>${esc(value)}</td></tr>`).join('\\n    ')}\n  </tbody>\n</table>\n<h2>Before the day</h2>\n<ul>\n  <li>Bring this letter, printed or on your phone.</li>\n  <li>To change or cancel your registration, reply to the email this letter came with.</li>\n</ul>\n<h2>Contact</h2>\n<p>${esc(settings.organiser)}, ${esc(settings.organiserEmail)}</p>\n</body>\n</html>`;\n\n\treturn [{ json: { html, title, email, name, fileName: 'registration-confirmation.pdf' } }];",
+				"mode": "runOnceForAllItems"
+			},
+			"id": "b2c00000-0000-4000-8000-000000000003",
+			"name": "Build accessible HTML",
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [
+				680,
+				320
+			]
+		},
+		{
+			"parameters": {
+				"operation": "pdf",
+				"sourceType": "html",
+				"html": "={{ $json.html }}",
+				"pdfOptions": {
+					"format": "A4",
+					"printBackground": true,
+					"marginTop": "20mm",
+					"marginRight": "20mm",
+					"marginBottom": "20mm",
+					"marginLeft": "20mm"
+				},
+				"deliveryMode": "download",
+				"binaryPropertyName": "data",
+				"additionalFields": {
+					"filename": "={{ $json.fileName }}",
+					"tag": "pdfua-confirmation",
+					"advancedOptions": "{\n  \"pdf\": {\n    \"pdfua\": { \"verify\": true }\n  }\n}"
+				}
+			},
+			"id": "b2c00000-0000-4000-8000-000000000004",
+			"name": "Render PDF/UA and verify",
+			"type": "n8n-nodes-polydoc.polyDoc",
+			"typeVersion": 1,
+			"position": [
+				920,
+				320
+			],
+			"onError": "continueErrorOutput"
+		},
+		{
+			"parameters": {
+				"fromEmail": "={{ $('Settings').first().json.organiserEmail }}",
+				"toEmail": "={{ $('Build accessible HTML').first().json.email }}",
+				"subject": "={{ $('Build accessible HTML').first().json.title }}",
+				"emailFormat": "text",
+				"text": "=Dear {{ $('Build accessible HTML').first().json.name }},\n\nthank you for registering. Your confirmation is attached as an accessible PDF.\n\n{{ $('Settings').first().json.organiser }}",
+				"options": {
+					"attachments": "data"
+				}
+			},
+			"id": "b2c00000-0000-4000-8000-000000000005",
+			"name": "Email confirmation",
+			"type": "n8n-nodes-base.emailSend",
+			"typeVersion": 2.1,
+			"position": [
+				1160,
+				220
+			]
+		},
+		{
+			"parameters": {
+				"fromEmail": "={{ $('Settings').first().json.organiserEmail }}",
+				"toEmail": "={{ $('Settings').first().json.organiserEmail }}",
+				"subject": "=Confirmation not sent: {{ $('Build accessible HTML').first().json.name }}",
+				"emailFormat": "text",
+				"text": "=The confirmation for {{ $('Build accessible HTML').first().json.name }} ({{ $('Build accessible HTML').first().json.email }}) did not pass the PDF/UA check, so nothing was sent.\n\nError: {{ $json.error }}\n\nFix the HTML in 'Build accessible HTML' and send the confirmation by hand.",
+				"options": {}
+			},
+			"id": "b2c00000-0000-4000-8000-000000000006",
+			"name": "Alert organiser",
+			"type": "n8n-nodes-base.emailSend",
+			"typeVersion": 2.1,
+			"position": [
+				1160,
+				540
+			]
+		},
+		{
+			"parameters": {
+				"content": "## Form submission to an accessible PDF/UA confirmation\n\n**What it does:** A visitor fills in an n8n form. The workflow writes a confirmation letter as semantic HTML, renders it with PolyDoc as a tagged **PDF/UA-1** file, has PolyDoc check it against veraPDF's PDF/UA-1 profile, and emails it to the visitor. If the check fails, nothing is sent and the organiser gets the reason.\n\n**Who it's for:** Associations, schools, clinics and public bodies whose documents must work with screen readers.\n\n**Good to know:** veraPDF checks the machine-checkable rules only. Whether the alt text, reading order and headings make sense still needs a person.\n\n### Setup\n1. Edit **Settings**: organiser, event, date, venue, language.\n2. Add your **PolyDoc API** credential (free key at dashboard.polydoc.tech).\n3. Add an **SMTP** credential to both email nodes.\n4. Activate the workflow and share the form's production URL.\n\nStart free: https://polydoc.tech",
+				"height": 500,
+				"width": 1340
+			},
+			"id": "b2c00000-0000-4000-8000-000000000007",
+			"name": "Read me first",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				200,
+				-460
+			]
+		},
+		{
+			"parameters": {
+				"content": "## 1. Collect\nThe form asks for name, email, session and any access requirements.",
+				"height": 260,
+				"width": 420,
+				"color": 4
+			},
+			"id": "b2c00000-0000-4000-8000-000000000008",
+			"name": "Section: Collect",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				200,
+				180
+			]
+		},
+		{
+			"parameters": {
+				"content": "## 2. Write the letter\nEscaped input, semantic HTML.",
+				"height": 260,
+				"width": 220,
+				"color": 4
+			},
+			"id": "b2c00000-0000-4000-8000-000000000009",
+			"name": "Section: Build",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				640,
+				180
+			]
+		},
+		{
+			"parameters": {
+				"content": "## 3. Render, verify, send\nPDF/UA-1 with `verify: true` (in *Advanced (JSON)*). A failure takes the lower path.",
+				"height": 380,
+				"width": 440,
+				"color": 4
+			},
+			"id": "b2c00000-0000-4000-8000-00000000000a",
+			"name": "Section: Render",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				880,
+				80
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Edit Settings**: event details and the letter's language.",
+				"height": 110,
+				"width": 200,
+				"color": 7
+			},
+			"id": "b2c00000-0000-4000-8000-00000000000b",
+			"name": "Setup: settings",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				420,
+				480
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Keep it checkable.** No decorative images or CSS backgrounds: they are not tagged and fail the check.",
+				"height": 150,
+				"width": 220,
+				"color": 7
+			},
+			"id": "b2c00000-0000-4000-8000-00000000000c",
+			"name": "Note: accessible HTML",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				640,
+				480
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Add your PolyDoc API credential** with sandbox mode off: the sandbox watermark fails the PDF/UA check.",
+				"height": 170,
+				"width": 170,
+				"color": 7
+			},
+			"id": "b2c00000-0000-4000-8000-00000000000d",
+			"name": "Setup: PolyDoc key",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				880,
+				480
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Add an SMTP credential.** The PDF goes to the address from the form.",
+				"height": 130,
+				"width": 220,
+				"color": 7
+			},
+			"id": "b2c00000-0000-4000-8000-00000000000e",
+			"name": "Setup: email",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				1340,
+				220
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Check failed.** The API returned 422, so no PDF exists. The organiser gets the reason.",
+				"height": 130,
+				"width": 240,
+				"color": 7
+			},
+			"id": "b2c00000-0000-4000-8000-00000000000f",
+			"name": "Note: not sent",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				1310,
+				540
+			]
+		}
+	],
+	"connections": {
+		"Registration form": {
+			"main": [
+				[
+					{
+						"node": "Settings",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Settings": {
+			"main": [
+				[
+					{
+						"node": "Build accessible HTML",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Build accessible HTML": {
+			"main": [
+				[
+					{
+						"node": "Render PDF/UA and verify",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Render PDF/UA and verify": {
+			"main": [
+				[
+					{
+						"node": "Email confirmation",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "Alert organiser",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"active": false,
+	"settings": {
+		"executionOrder": "v1"
+	},
+	"pinData": {
+		"Registration form": [
+			{
+				"json": {
+					"Full name": "Alex Example",
+					"Email": "alex@example.com",
+					"Session": "Morning (10:00 to 12:30)",
+					"Access requirements": "Step-free access",
+					"submittedAt": "2026-12-11T10:00:00.000+01:00",
+					"formMode": "test"
+				}
+			}
+		]
+	},
+	"meta": {}
+}
