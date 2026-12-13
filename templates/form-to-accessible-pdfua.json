@@ -289,7 +289,7 @@
 		},
 		{
 			"parameters": {
-				"content": "**Add your PolyDoc API credential** with sandbox mode off: the sandbox watermark fails the PDF/UA check.",
+				"content": "**Add your PolyDoc API credential.** Sandbox mode works too: its watermark passes the PDF/UA check.",
 				"height": 138,
 				"width": 170,
 				"color": 7
