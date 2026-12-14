@@ -1,5 +1,6 @@
 import {
 	NodeApiError,
+	NodeConnectionTypes,
 	type IDataObject,
 	type IExecuteFunctions,
 	type INodeExecutionData,
@@ -32,7 +33,7 @@ export class PolyDoc implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'PolyDoc',
 		name: 'polyDoc',
-		icon: 'file:polyDoc.svg',
+		icon: { light: 'file:polyDoc.svg', dark: 'file:polyDoc.dark.svg' },
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"]}}',
@@ -40,8 +41,9 @@ export class PolyDoc implements INodeType {
 		defaults: {
 			name: 'PolyDoc',
 		},
-		inputs: ['main'],
-		outputs: ['main'],
+		inputs: [NodeConnectionTypes.Main],
+		outputs: [NodeConnectionTypes.Main],
+		usableAsTool: true,
 		credentials: [
 			{
 				name: 'polyDocApi',
@@ -79,6 +81,7 @@ export class PolyDoc implements INodeType {
 				displayName: 'Source',
 				name: 'sourceType',
 				type: 'options',
+				required: true,
 				options: [
 					{ name: 'URL', value: 'url', description: 'Render a web page by URL' },
 					{ name: 'HTML', value: 'html', description: 'Render an inline HTML string' },
@@ -134,6 +137,7 @@ export class PolyDoc implements INodeType {
 				displayName: 'Standard',
 				name: 'eInvoiceStandard',
 				type: 'options',
+				required: true,
 				options: [
 					{ name: 'ZUGFeRD', value: 'zugferd' },
 					{ name: 'Factur-X', value: 'facturx' },
@@ -146,6 +150,7 @@ export class PolyDoc implements INodeType {
 				displayName: 'Profile',
 				name: 'eInvoiceProfile',
 				type: 'options',
+				required: true,
 				options: [
 					{ name: 'Basic', value: 'basic' },
 					{ name: 'Basic WL', value: 'basicwl' },
@@ -161,6 +166,7 @@ export class PolyDoc implements INodeType {
 				displayName: 'Invoice Data (JSON)',
 				name: 'invoice',
 				type: 'json',
+				required: true,
 				default:
 					'{\n  "number": "INV-001",\n  "issueDate": "2026-01-31",\n  "dueDate": "2026-03-02",\n  "currencyCode": "EUR",\n  "seller": {\n    "name": "Your Company GmbH",\n    "address": { "line1": "Main St 1", "city": "Berlin", "postalCode": "10115", "countryCode": "DE" },\n    "taxId": "DE123456789"\n  },\n  "buyer": {\n    "name": "Customer SARL",\n    "address": { "line1": "Rue 2", "city": "Paris", "postalCode": "75001", "countryCode": "FR" }\n  },\n  "lines": [\n    { "description": "Widget", "quantity": 2, "unitPrice": 10, "lineTotal": 20, "vatRate": 19, "vatCategoryCode": "S" }\n  ],\n  "totalNetAmount": 20,\n  "totalTaxAmount": 3.8,\n  "totalGrossAmount": 23.8\n}',
 				displayOptions: { show: { operation: ['einvoice'] } },
@@ -346,6 +352,7 @@ export class PolyDoc implements INodeType {
 				displayName: 'Delivery',
 				name: 'deliveryMode',
 				type: 'options',
+				required: true,
 				options: [
 					{
 						name: 'Download',

@@ -1,5 +1,5 @@
 {
-	"node": "n8n-nodes-base.polyDoc",
+	"node": "n8n-nodes-polydoc.polyDoc",
 	"nodeVersion": "1.0",
 	"codexVersion": "1.0",
 	"categories": ["Utility", "Marketing & Content"],
