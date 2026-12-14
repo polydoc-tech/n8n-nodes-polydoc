@@ -28,6 +28,13 @@ module.exports = {
 			files: ['nodes/**/*.ts'],
 			plugins: ['n8n-nodes-base'],
 			extends: ['plugin:n8n-nodes-base/nodes'],
+			rules: {
+				// These want the string 'main'. n8n's community package scanner
+				// (@n8n/scan-community-package) rejects that and requires
+				// NodeConnectionTypes.Main, which is what the node uses.
+				'n8n-nodes-base/node-class-description-inputs-wrong-regular-node': 'off',
+				'n8n-nodes-base/node-class-description-outputs-wrong': 'off',
+			},
 		},
 	],
 };

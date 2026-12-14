@@ -2,6 +2,7 @@ import type {
 	IAuthenticateGeneric,
 	ICredentialTestRequest,
 	ICredentialType,
+	Icon,
 	INodeProperties,
 } from 'n8n-workflow';
 
@@ -9,6 +10,8 @@ export class PolyDocApi implements ICredentialType {
 	name = 'polyDocApi';
 
 	displayName = 'PolyDoc API';
+
+	icon: Icon = { light: 'file:polyDoc.svg', dark: 'file:polyDoc.dark.svg' };
 
 	documentationUrl = 'https://docs.polydoc.tech';
 
