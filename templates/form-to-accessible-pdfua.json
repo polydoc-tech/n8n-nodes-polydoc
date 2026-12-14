@@ -69,7 +69,7 @@
 						{
 							"id": "set-orgmail",
 							"name": "organiserEmail",
-							"value": "events@example.com",
+							"value": "YOUR_ORGANISER_EMAIL",
 							"type": "string"
 						},
 						{
@@ -194,7 +194,7 @@
 		},
 		{
 			"parameters": {
-				"content": "## Form submission to an accessible PDF/UA confirmation\n\n**What it does:** A visitor fills in an n8n form. The workflow writes a confirmation letter as semantic HTML, renders it with PolyDoc as a tagged **PDF/UA-1** file, has PolyDoc check it against veraPDF's PDF/UA-1 profile, and emails it to the visitor. If the check fails, nothing is sent and the organiser gets the reason.\n\n**Who it's for:** Associations, schools, clinics and public bodies whose documents must work with screen readers.\n\n**Good to know:** veraPDF checks the machine-checkable rules only. Whether the alt text, reading order and headings make sense still needs a person.\n\n### Setup\n1. Edit **Settings**: organiser, event, date, venue, language.\n2. Add your **PolyDoc API** credential (free key at dashboard.polydoc.tech).\n3. Add an **SMTP** credential to both email nodes.\n4. Activate the workflow and share the form's production URL.\n\nStart free: https://polydoc.tech",
+				"content": "## Form submission to an accessible PDF/UA confirmation\n\n**What it does:** A visitor fills in an n8n form. The workflow writes a confirmation letter as semantic HTML, renders it with PolyDoc as a tagged **PDF/UA-1** file, has PolyDoc check it against veraPDF's PDF/UA-1 profile, and emails it to the visitor. If the check fails, nothing is sent and the organiser gets the reason.\n\n**Who it's for:** Associations, schools, clinics and public bodies whose documents must work with screen readers.\n\n**Good to know:** veraPDF checks the machine-checkable rules only. Whether the alt text, reading order and headings make sense still needs a person.\n\n### Setup\n1. Edit **Settings**: organiser, organiser email, event, date, venue, language.\n2. Add your **PolyDoc API** credential (free key at dashboard.polydoc.tech).\n3. Add an **SMTP** credential to both email nodes.\n4. Activate the workflow and share the form's production URL.\n\nStart free: https://polydoc.tech",
 				"height": 500,
 				"width": 1340
 			},
