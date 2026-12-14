@@ -45,7 +45,7 @@
 						{
 							"id": "set-alert",
 							"name": "alertEmail",
-							"value": "you@example.com",
+							"value": "YOUR_ALERT_EMAIL",
 							"type": "string"
 						}
 					]
@@ -133,7 +133,7 @@
 		},
 		{
 			"parameters": {
-				"fromEmail": "snapshots@example.com",
+				"fromEmail": "={{ $('Settings').first().json.alertEmail }}",
 				"toEmail": "={{ $('Settings').first().json.alertEmail }}",
 				"subject": "={{ $json.count }} page(s) not captured",
 				"emailFormat": "text",
@@ -151,7 +151,7 @@
 		},
 		{
 			"parameters": {
-				"content": "## Nightly web page PDF snapshots into S3-compatible storage\n\n**What it does:** Every night it renders each page on your list to PDF with PolyDoc, in a real browser with backgrounds, and uploads the files to a bucket under a dated folder (`web-snapshots/2026-12-11/...`). Pages that fail are collected into one email; the rest are stored as usual.\n\n**Who it's for:** Anyone who must keep a dated record of web pages: terms and prices, published notices, competitor pages, your own site before a release.\n\n### Setup\n1. List the pages in **Settings** (`urls`) and set bucket and folder.\n2. Add your **PolyDoc API** credential (free key at dashboard.polydoc.tech).\n3. Add an **S3** credential: AWS, or any S3-compatible storage with its endpoint.\n4. Add an **SMTP** credential for the failure email.\n\nStart free: https://polydoc.tech",
+				"content": "## Nightly web page PDF snapshots into S3-compatible storage\n\n**What it does:** Every night it renders each page on your list to PDF with PolyDoc, in a real browser with backgrounds, and uploads the files to a bucket under a dated folder (`web-snapshots/2026-12-11/...`). Pages that fail are collected into one email; the rest are stored as usual.\n\n**Who it's for:** Anyone who must keep a dated record of web pages: terms and prices, published notices, competitor pages, your own site before a release.\n\n### Setup\n1. List the pages in **Settings** (`urls`) and set bucket, folder and alert email.\n2. Add your **PolyDoc API** credential (free key at dashboard.polydoc.tech).\n3. Add an **S3** credential: AWS, or any S3-compatible storage with its endpoint.\n4. Add an **SMTP** credential for the failure email.\n\nStart free: https://polydoc.tech",
 				"height": 440,
 				"width": 1400
 			},

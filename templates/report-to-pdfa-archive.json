@@ -65,7 +65,7 @@
 						{
 							"id": "set-alert",
 							"name": "alertEmail",
-							"value": "finance@example.com",
+							"value": "YOUR_ALERT_EMAIL",
 							"type": "string"
 						}
 					]
@@ -159,7 +159,7 @@
 		},
 		{
 			"parameters": {
-				"fromEmail": "reports@example.com",
+				"fromEmail": "={{ $('Settings').first().json.alertEmail }}",
 				"toEmail": "={{ $('Settings').first().json.alertEmail }}",
 				"subject": "=PDF/A check failed: {{ $('Build report HTML').first().json.title }}",
 				"emailFormat": "text",
