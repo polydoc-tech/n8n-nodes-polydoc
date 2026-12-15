@@ -1,10 +1,217 @@
 {
-	"name": "PolyDoc - Form submission to an accessible PDF/UA confirmation",
+	"name": "PolyDoc - Event registration desk with accessible PDF/UA letters",
 	"nodes": [
 		{
 			"parameters": {
+				"content": "## Event registration desk with accessible PDF/UA letters\n\n### Quick overview\nFor associations, schools, universities and public bodies that run events with limited seats and must send documents a screen reader can read. Each registration gets a tagged **PDF/UA-1** letter that PolyDoc checks against veraPDF's PDF/UA-1 profile before it is sent.\n\n### How it works\n1. An n8n form collects name, email, session, letter language and access needs.\n2. A data table holds every registration. The workflow counts the session's confirmed seats: a free seat is confirmed, a full session goes to the waiting list with its position. Registering twice keeps the first place and resends the letter.\n3. The letter is written as semantic HTML in English or German, then rendered and verified by PolyDoc and emailed to the attendee.\n4. Access needs go to the organiser as a separate brief. A letter that fails the check is not sent: the organiser gets the reason.\n\n### Setup\n1. Create a data table named `event_registrations` with the string columns `email`, `name`, `session`, `status`, `language` and `accessNeeds`.\n2. Edit **Settings**: organiser, email, event, date, venue, seats per session. Edit the session names in the form.\n3. Add a **PolyDoc API** credential (free key at dashboard.polydoc.tech) and an **SMTP** credential on the three email nodes.\n4. Activate the workflow and share the form's production URL.\n\n### Requirements\nCommunity node `n8n-nodes-polydoc`, tested with 0.1.9 on n8n 3.5.6. It is verified by n8n, so it installs on n8n Cloud and self-hosted: **Settings > Community Nodes > Install**. Guide: https://www.npmjs.com/package/n8n-nodes-polydoc\n\n**Good to know:** veraPDF checks the machine-checkable rules only. Whether headings, reading order and wording make sense still needs a person. Two registrations for the last seat in the same second can both be confirmed: keep a seat in reserve if that matters.\n\nStart free: https://polydoc.tech",
+				"height": 880,
+				"width": 500
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000013",
+			"name": "Read me first",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				-320,
+				-40
+			]
+		},
+		{
+			"parameters": {
+				"content": "## 1. Collect\nThe form and every value you may change.",
+				"height": 300,
+				"width": 420,
+				"color": 4
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000014",
+			"name": "Section: Collect",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				208,
+				176
+			]
+		},
+		{
+			"parameters": {
+				"content": "## 2. Check the seat\nCount confirmed seats, catch repeat registrations, save new ones.",
+				"height": 444,
+				"width": 860,
+				"color": 4
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000015",
+			"name": "Section: Seat",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				648,
+				32
+			]
+		},
+		{
+			"parameters": {
+				"content": "## 3. Write the letter\nSemantic HTML, EN or DE.",
+				"height": 300,
+				"width": 200,
+				"color": 4
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000016",
+			"name": "Section: Letter",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				1528,
+				176
+			]
+		},
+		{
+			"parameters": {
+				"content": "## 4. Render, verify, send\nPDF/UA-1 with `verify: true` (in *Advanced (JSON)*). A failed check takes the lowest path.",
+				"height": 760,
+				"width": 700,
+				"color": 4
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000017",
+			"name": "Section: Send",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				1748,
+				32
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Edit Settings**: event details and `seatsPerSession`.",
+				"height": 110,
+				"width": 180,
+				"color": 7
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000018",
+			"name": "Setup: settings",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				430,
+				488
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Create the data table** `event_registrations` first. Setup step 1 lists its columns.",
+				"height": 130,
+				"width": 220,
+				"color": 7
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000019",
+			"name": "Setup: data table",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				648,
+				488
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Registered before?** No new row: the letter is resent with the saved status.",
+				"height": 110,
+				"width": 220,
+				"color": 7
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000020",
+			"name": "Note: repeat",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				1100,
+				488
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Keep it checkable.** No decorative images or CSS backgrounds: they are not tagged and fail the check.",
+				"height": 140,
+				"width": 200,
+				"color": 7
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000021",
+			"name": "Note: accessible HTML",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				1528,
+				488
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Add your PolyDoc API credential.** Sandbox mode works too: its watermark passes the PDF/UA check.",
+				"height": 150,
+				"width": 200,
+				"color": 7
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000022",
+			"name": "Setup: PolyDoc key",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				1760,
+				136
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Add an SMTP credential** to all three email nodes.",
+				"height": 110,
+				"width": 172,
+				"color": 7
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000023",
+			"name": "Setup: email",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				2260,
+				160
+			]
+		},
+		{
+			"parameters": {
+				"content": "Sent when access needs are new or changed.",
+				"height": 96,
+				"width": 172,
+				"color": 7
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000024",
+			"name": "Note: brief",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				2260,
+				540
+			]
+		},
+		{
+			"parameters": {
+				"content": "**Check failed.** HTTP 422, no PDF exists. The organiser gets the reason.",
+				"height": 110,
+				"width": 172,
+				"color": 7
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000025",
+			"name": "Note: not sent",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				2260,
+				652
+			]
+		},
+		{
+			"parameters": {
 				"formTitle": "Event registration",
-				"formDescription": "Register for the event. You will receive an accessible PDF confirmation by email.",
+				"formDescription": "Register for a session. You will receive an accessible PDF letter by email.",
 				"formFields": {
 					"values": [
 						{
@@ -32,29 +239,62 @@
 							"requiredField": true
 						},
 						{
-							"fieldLabel": "Access requirements",
-							"fieldType": "textarea",
-							"placeholder": "Step-free access, sign language interpretation, ..."
+							"fieldLabel": "Letter language",
+							"fieldType": "radio",
+							"fieldOptions": {
+								"values": [
+									{
+										"option": "English"
+									},
+									{
+										"option": "Deutsch"
+									}
+								]
+							},
+							"requiredField": true
+						},
+						{
+							"fieldLabel": "Access needs",
+							"fieldType": "checkbox",
+							"fieldOptions": {
+								"values": [
+									{
+										"option": "Step-free access"
+									},
+									{
+										"option": "Sign language interpreting"
+									},
+									{
+										"option": "Hearing loop"
+									},
+									{
+										"option": "Large print or Braille material"
+									}
+								]
+							}
+						},
+						{
+							"fieldLabel": "Anything else we should know?",
+							"fieldType": "textarea"
 						}
 					]
 				},
 				"options": {
 					"respondWithOptions": {
 						"values": {
-							"formSubmittedText": "Thank you. Your confirmation is on its way by email."
+							"formSubmittedText": "Thank you. Your letter is on its way by email."
 						}
 					}
 				}
 			},
-			"id": "b2c00000-0000-4000-8000-000000000001",
+			"id": "a7c1d2e3-0000-4000-8000-000000000001",
 			"name": "Registration form",
 			"type": "n8n-nodes-base.formTrigger",
 			"typeVersion": 2.2,
 			"position": [
 				240,
 				320
-			],
-			"webhookId": "b2c00000-0000-4000-8000-0000000000f0"
+			]
 		},
 		{
 			"parameters": {
@@ -91,35 +331,203 @@
 							"type": "string"
 						},
 						{
-							"id": "set-lang",
-							"name": "language",
-							"value": "en",
-							"type": "string"
+							"id": "set-seats",
+							"name": "seatsPerSession",
+							"value": 40,
+							"type": "number"
 						}
 					]
 				},
 				"options": {}
 			},
-			"id": "b2c00000-0000-4000-8000-000000000002",
+			"id": "a7c1d2e3-0000-4000-8000-000000000002",
 			"name": "Settings",
 			"type": "n8n-nodes-base.set",
 			"typeVersion": 3.4,
 			"position": [
-				464,
+				460,
 				320
 			]
 		},
 		{
 			"parameters": {
-				"jsCode": "\tconst form = $('Registration form').first().json;\n\tconst settings = $('Settings').first().json;\n\n\tconst esc = (v) =>\n\t\tString(v ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n\n\tconst name = String(form['Full name'] ?? '').trim();\n\tconst email = String(form['Email'] ?? '').trim();\n\tconst session = String(form['Session'] ?? '').trim();\n\tconst needs = String(form['Access requirements'] ?? '').trim();\n\n\tconst details = [\n\t\t['Name', name],\n\t\t['Email', email],\n\t\t['Event', settings.eventName],\n\t\t['Date', settings.eventDate],\n\t\t['Venue', settings.venue],\n\t\t['Session', session],\n\t\t['Access requirements', needs || 'None given'],\n\t];\n\n\tconst title = `Registration confirmation: ${settings.eventName}`;\n\t// PDF/UA: a language, a title, real headings, a table with header cells,\n\t// and no decorative images (an untagged image fails the veraPDF check).\n\tconst html = `<!DOCTYPE html>\n<html lang=\"${esc(settings.language)}\">\n<head>\n<meta charset=\"utf-8\">\n<title>${esc(title)}</title>\n<style>\n  body { font-family: Helvetica, Arial, sans-serif; font-size: 13pt; line-height: 1.5; color: #111827; }\n  h1 { font-size: 20pt; color: #1e3a8a; margin-bottom: 4px; }\n  h2 { font-size: 14pt; margin-top: 28px; }\n  table { border-collapse: collapse; width: 100%; }\n  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #9ca3af; vertical-align: top; }\n  th { width: 35%; }\n</style>\n</head>\n<body>\n<h1>${esc(title)}</h1>\n<p>Dear ${esc(name)}, thank you for registering. This letter confirms your place.</p>\n<h2>Your registration</h2>\n<table>\n  <caption>Registration details</caption>\n  <tbody>\n    ${details.map(([label, value]) => `<tr><th scope=\"row\">${esc(label)}</th><td>${esc(value)}</td></tr>`).join('\\n    ')}\n  </tbody>\n</table>\n<h2>Before the day</h2>\n<ul>\n  <li>Bring this letter, printed or on your phone.</li>\n  <li>To change or cancel your registration, reply to the email this letter came with.</li>\n</ul>\n<h2>Contact</h2>\n<p>${esc(settings.organiser)}, ${esc(settings.organiserEmail)}</p>\n</body>\n</html>`;\n\n\treturn [{ json: { html, title, email, name, fileName: 'registration-confirmation.pdf' } }];",
-				"mode": "runOnceForAllItems"
+				"resource": "row",
+				"operation": "get",
+				"dataTableId": {
+					"__rl": true,
+					"mode": "name",
+					"value": "event_registrations"
+				},
+				"matchType": "allConditions",
+				"filters": {
+					"conditions": [
+						{
+							"keyName": "session",
+							"condition": "eq",
+							"keyValue": "={{ $('Registration form').first().json['Session'] }}"
+						}
+					]
+				},
+				"returnAll": true,
+				"orderBy": true,
+				"orderByColumn": "createdAt",
+				"orderByDirection": "ASC"
 			},
-			"id": "b2c00000-0000-4000-8000-000000000003",
-			"name": "Build accessible HTML",
+			"id": "a7c1d2e3-0000-4000-8000-000000000003",
+			"name": "Look up session",
+			"type": "n8n-nodes-base.dataTable",
+			"typeVersion": 1.1,
+			"position": [
+				680,
+				320
+			],
+			"alwaysOutputData": true
+		},
+		{
+			"parameters": {
+				"jsCode": "\tconst form = $('Registration form').first().json;\n\tconst settings = $('Settings').first().json;\n\n\tconst email = String(form['Email'] ?? '').trim().toLowerCase();\n\tconst session = String(form['Session'] ?? '').trim();\n\tconst capacity = Number(settings.seatsPerSession);\n\tif (!Number.isInteger(capacity) || capacity < 1) {\n\t\tthrow new Error('Settings > seatsPerSession must be a whole number of 1 or more.');\n\t}\n\n\t// The lookup returns one empty item when nobody has registered for the session yet.\n\tconst rows = $input.all().map((item) => item.json).filter((row) => row.email);\n\tconst existing = rows.find((row) => row.email === email);\n\tconst confirmed = rows.filter((row) => row.status === 'confirmed').length;\n\tconst waitlist = rows.filter((row) => row.status === 'waitlisted');\n\n\tconst status = existing ? existing.status : confirmed < capacity ? 'confirmed' : 'waitlisted';\n\tlet waitlistPosition = null;\n\tif (status === 'waitlisted') {\n\t\twaitlistPosition = existing ? waitlist.findIndex((row) => row.email === email) + 1 : waitlist.length + 1;\n\t}\n\n\tconst needs = Array.isArray(form['Access needs']) ? form['Access needs'] : [];\n\tconst details = String(form['Anything else we should know?'] ?? '').trim();\n\tconst accessNeeds = [...needs, details].filter(Boolean).join('; ');\n\t// A repeat registration that adds or changes access needs is briefed again.\n\tconst briefOrganiser = accessNeeds !== '' && (!existing || existing.accessNeeds !== accessNeeds);\n\n\treturn [\n\t\t{\n\t\t\tjson: {\n\t\t\t\tisNew: !existing,\n\t\t\t\temail,\n\t\t\t\tname: String(form['Full name'] ?? '').trim(),\n\t\t\t\tsession,\n\t\t\t\tstatus,\n\t\t\t\twaitlistPosition,\n\t\t\t\tlanguage: form['Letter language'] === 'Deutsch' ? 'de' : 'en',\n\t\t\t\taccessNeeds,\n\t\t\t\tbriefOrganiser,\n\t\t\t},\n\t\t},\n\t];\n"
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000004",
+			"name": "Decide place",
 			"type": "n8n-nodes-base.code",
 			"typeVersion": 2,
 			"position": [
-				688,
+				900,
+				320
+			]
+		},
+		{
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": true,
+						"leftValue": "",
+						"typeValidation": "strict",
+						"version": 2
+					},
+					"conditions": [
+						{
+							"id": "cond-new",
+							"leftValue": "={{ $json.isNew }}",
+							"rightValue": "",
+							"operator": {
+								"type": "boolean",
+								"operation": "true",
+								"singleValue": true
+							}
+						}
+					],
+					"combinator": "and"
+				},
+				"options": {}
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000005",
+			"name": "New registration?",
+			"type": "n8n-nodes-base.if",
+			"typeVersion": 2.2,
+			"position": [
+				1120,
+				320
+			]
+		},
+		{
+			"parameters": {
+				"resource": "row",
+				"operation": "insert",
+				"dataTableId": {
+					"__rl": true,
+					"mode": "name",
+					"value": "event_registrations"
+				},
+				"columns": {
+					"mappingMode": "defineBelow",
+					"value": {
+						"email": "={{ $json.email }}",
+						"name": "={{ $json.name }}",
+						"session": "={{ $json.session }}",
+						"status": "={{ $json.status }}",
+						"language": "={{ $json.language }}",
+						"accessNeeds": "={{ $json.accessNeeds }}"
+					},
+					"matchingColumns": [],
+					"schema": [
+						{
+							"id": "email",
+							"displayName": "email",
+							"required": false,
+							"defaultMatch": false,
+							"display": true,
+							"type": "string",
+							"canBeUsedToMatch": true
+						},
+						{
+							"id": "name",
+							"displayName": "name",
+							"required": false,
+							"defaultMatch": false,
+							"display": true,
+							"type": "string",
+							"canBeUsedToMatch": true
+						},
+						{
+							"id": "session",
+							"displayName": "session",
+							"required": false,
+							"defaultMatch": false,
+							"display": true,
+							"type": "string",
+							"canBeUsedToMatch": true
+						},
+						{
+							"id": "status",
+							"displayName": "status",
+							"required": false,
+							"defaultMatch": false,
+							"display": true,
+							"type": "string",
+							"canBeUsedToMatch": true
+						},
+						{
+							"id": "language",
+							"displayName": "language",
+							"required": false,
+							"defaultMatch": false,
+							"display": true,
+							"type": "string",
+							"canBeUsedToMatch": true
+						},
+						{
+							"id": "accessNeeds",
+							"displayName": "accessNeeds",
+							"required": false,
+							"defaultMatch": false,
+							"display": true,
+							"type": "string",
+							"canBeUsedToMatch": true
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000006",
+			"name": "Save registration",
+			"type": "n8n-nodes-base.dataTable",
+			"typeVersion": 1.1,
+			"position": [
+				1340,
+				160
+			]
+		},
+		{
+			"parameters": {
+				"jsCode": "\tconst reg = $('Decide place').first().json;\n\tconst settings = $('Settings').first().json;\n\n\tconst esc = (v) =>\n\t\tString(v ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n\n\t// Add a language by copying one block and translating it. The letter's lang attribute\n\t// comes from the key, and PDF/UA needs it to be right for screen readers.\n\tconst text = {\n\t\ten: {\n\t\t\ttitle: { confirmed: 'Registration confirmed', waitlisted: 'You are on the waiting list' },\n\t\t\tdear: (n) => `Dear ${n},`,\n\t\t\tconfirmed: 'Thank you for registering. This letter confirms your place.',\n\t\t\twaitlisted: (p) =>\n\t\t\t\t`Thank you for registering. This session is full, and you are number ${p} on the waiting list. We will write to you if a place becomes free.`,\n\t\t\tagain: 'You had already registered for this session, so this is a new copy of your letter.',\n\t\t\ttable: 'Your registration',\n\t\t\tcaption: 'Registration details',\n\t\t\tlabels: ['Name', 'Event', 'Date', 'Venue', 'Session', 'Status', 'Access needs'],\n\t\t\tstatus: { confirmed: 'Place confirmed', waitlisted: 'Waiting list' },\n\t\t\tnone: 'None given',\n\t\t\tneedsNote: 'We have passed your access needs to the organiser, who will contact you before the event if anything is unclear.',\n\t\t\tbefore: 'Before the day',\n\t\t\tbring: 'Bring this letter, printed or on your phone.',\n\t\t\tchange: 'To change or cancel your registration, reply to the email this letter came with.',\n\t\t\tcontact: 'Contact',\n\t\t\tmail: 'Your letter is attached as an accessible PDF.',\n\t\t},\n\t\tde: {\n\t\t\ttitle: { confirmed: 'Anmeldung bestätigt', waitlisted: 'Sie stehen auf der Warteliste' },\n\t\t\tdear: (n) => `Guten Tag ${n},`,\n\t\t\tconfirmed: 'vielen Dank für Ihre Anmeldung. Mit diesem Schreiben bestätigen wir Ihren Platz.',\n\t\t\twaitlisted: (p) =>\n\t\t\t\t`vielen Dank für Ihre Anmeldung. Dieser Termin ist ausgebucht, Sie stehen auf Platz ${p} der Warteliste. Wir schreiben Ihnen, sobald ein Platz frei wird.`,\n\t\t\tagain: 'Sie waren für diesen Termin bereits angemeldet. Dies ist eine neue Kopie Ihres Schreibens.',\n\t\t\ttable: 'Ihre Anmeldung',\n\t\t\tcaption: 'Anmeldedaten',\n\t\t\tlabels: ['Name', 'Veranstaltung', 'Datum', 'Ort', 'Termin', 'Status', 'Barrierefreiheit'],\n\t\t\tstatus: { confirmed: 'Platz bestätigt', waitlisted: 'Warteliste' },\n\t\t\tnone: 'Keine Angaben',\n\t\t\tneedsNote: 'Ihre Angaben zur Barrierefreiheit haben wir an die Organisation weitergegeben. Bei Fragen meldet sie sich vor der Veranstaltung bei Ihnen.',\n\t\t\tbefore: 'Vor der Veranstaltung',\n\t\t\tbring: 'Bringen Sie dieses Schreiben mit, ausgedruckt oder auf dem Telefon.',\n\t\t\tchange: 'Um Ihre Anmeldung zu ändern oder abzusagen, antworten Sie auf die E-Mail, mit der dieses Schreiben kam.',\n\t\t\tcontact: 'Kontakt',\n\t\t\tmail: 'Ihr Schreiben liegt als barrierefreies PDF bei.',\n\t\t},\n\t};\n\tconst t = text[reg.language] ?? text.en;\n\n\tconst title = `${t.title[reg.status]}: ${settings.eventName}`;\n\tconst opening = reg.status === 'confirmed' ? t.confirmed : t.waitlisted(reg.waitlistPosition);\n\tconst values = [\n\t\treg.name,\n\t\tsettings.eventName,\n\t\tsettings.eventDate,\n\t\tsettings.venue,\n\t\treg.session,\n\t\tt.status[reg.status],\n\t\treg.accessNeeds || t.none,\n\t];\n\tconst rows = t.labels.map((label, i) => `<tr><th scope=\"row\">${esc(label)}</th><td>${esc(values[i])}</td></tr>`);\n\n\t// PDF/UA: a language, a title, real headings, a table with header cells,\n\t// and no decorative images (an untagged image fails the veraPDF check).\n\tconst html = `<!DOCTYPE html>\n<html lang=\"${reg.language}\">\n<head>\n<meta charset=\"utf-8\">\n<title>${esc(title)}</title>\n<style>\n  body { font-family: Helvetica, Arial, sans-serif; font-size: 13pt; line-height: 1.5; color: #111827; }\n  h1 { font-size: 20pt; color: #1e3a8a; margin-bottom: 4px; }\n  h2 { font-size: 14pt; margin-top: 28px; }\n  table { border-collapse: collapse; width: 100%; }\n  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #9ca3af; vertical-align: top; }\n  th { width: 35%; }\n</style>\n</head>\n<body>\n<h1>${esc(title)}</h1>\n<p>${esc(t.dear(reg.name))}</p>\n<p>${esc(opening)}</p>\n${reg.isNew ? '' : `<p>${esc(t.again)}</p>`}\n<h2>${esc(t.table)}</h2>\n<table>\n  <caption>${esc(t.caption)}</caption>\n  <tbody>\n    ${rows.join('\\n    ')}\n  </tbody>\n</table>\n${reg.accessNeeds ? `<p>${esc(t.needsNote)}</p>` : ''}\n<h2>${esc(t.before)}</h2>\n<ul>\n  <li>${esc(t.bring)}</li>\n  <li>${esc(t.change)}</li>\n</ul>\n<h2>${esc(t.contact)}</h2>\n<p>${esc(settings.organiser)}, ${esc(settings.organiserEmail)}</p>\n</body>\n</html>`;\n\n\treturn [\n\t\t{\n\t\t\tjson: {\n\t\t\t\thtml,\n\t\t\t\ttitle,\n\t\t\t\tfileName: `${reg.status === 'confirmed' ? 'confirmation' : 'waiting-list'}-${reg.language}.pdf`,\n\t\t\t\tmailText: `${t.dear(reg.name)}\\n\\n${t.mail}\\n\\n${settings.organiser}`,\n\t\t\t},\n\t\t},\n\t];\n"
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000007",
+			"name": "Build letter",
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [
+				1560,
 				320
 			]
 		},
@@ -140,16 +548,16 @@
 				"binaryPropertyName": "data",
 				"additionalFields": {
 					"filename": "={{ $json.fileName }}",
-					"tag": "pdfua-confirmation",
+					"tag": "pdfua-registration",
 					"advancedOptions": "{\n  \"pdf\": {\n    \"pdfua\": { \"verify\": true }\n  }\n}"
 				}
 			},
-			"id": "b2c00000-0000-4000-8000-000000000004",
+			"id": "a7c1d2e3-0000-4000-8000-000000000008",
 			"name": "Render PDF/UA and verify",
 			"type": "n8n-nodes-polydoc.polyDoc",
 			"typeVersion": 1,
 			"position": [
-				928,
+				1780,
 				320
 			],
 			"onError": "continueErrorOutput"
@@ -157,185 +565,112 @@
 		{
 			"parameters": {
 				"fromEmail": "={{ $('Settings').first().json.organiserEmail }}",
-				"toEmail": "={{ $('Build accessible HTML').first().json.email }}",
-				"subject": "={{ $('Build accessible HTML').first().json.title }}",
+				"toEmail": "={{ $('Decide place').first().json.email }}",
+				"subject": "={{ $('Build letter').first().json.title }}",
 				"emailFormat": "text",
-				"text": "=Dear {{ $('Build accessible HTML').first().json.name }},\n\nthank you for registering. Your confirmation is attached as an accessible PDF.\n\n{{ $('Settings').first().json.organiser }}",
+				"text": "={{ $('Build letter').first().json.mailText }}",
 				"options": {
 					"attachments": "data"
 				}
 			},
-			"id": "b2c00000-0000-4000-8000-000000000005",
-			"name": "Email confirmation",
+			"id": "a7c1d2e3-0000-4000-8000-000000000009",
+			"name": "Email letter",
 			"type": "n8n-nodes-base.emailSend",
 			"typeVersion": 2.1,
 			"position": [
-				1168,
-				224
+				2040,
+				160
+			]
+		},
+		{
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": true,
+						"leftValue": "",
+						"typeValidation": "strict",
+						"version": 2
+					},
+					"conditions": [
+						{
+							"id": "cond-brief",
+							"leftValue": "={{ $('Decide place').first().json.briefOrganiser }}",
+							"rightValue": "",
+							"operator": {
+								"type": "boolean",
+								"operation": "true",
+								"singleValue": true
+							}
+						}
+					],
+					"combinator": "and"
+				},
+				"options": {}
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000010",
+			"name": "Needs to brief?",
+			"type": "n8n-nodes-base.if",
+			"typeVersion": 2.2,
+			"position": [
+				2040,
+				400
 			]
 		},
 		{
 			"parameters": {
 				"fromEmail": "={{ $('Settings').first().json.organiserEmail }}",
 				"toEmail": "={{ $('Settings').first().json.organiserEmail }}",
-				"subject": "=Confirmation not sent: {{ $('Build accessible HTML').first().json.name }}",
+				"subject": "=Access needs: {{ $('Decide place').first().json.name }}, {{ $('Decide place').first().json.session }}",
 				"emailFormat": "text",
-				"text": "=The confirmation for {{ $('Build accessible HTML').first().json.name }} ({{ $('Build accessible HTML').first().json.email }}) did not pass the PDF/UA check, so nothing was sent.\n\nError: {{ $json.error }}\n\nFix the HTML in 'Build accessible HTML' and send the confirmation by hand.",
+				"text": "={{ $('Decide place').first().json.isNew ? 'New registration with access needs.' : 'A repeat registration added or changed access needs.' }}\n\nName: {{ $('Decide place').first().json.name }}\nEmail: {{ $('Decide place').first().json.email }}\nSession: {{ $('Decide place').first().json.session }}\nStatus: {{ $('Decide place').first().json.status }}\nNeeds: {{ $('Decide place').first().json.accessNeeds }}\n\nThe letter told them you will get in touch if anything is unclear.",
 				"options": {}
 			},
-			"id": "b2c00000-0000-4000-8000-000000000006",
+			"id": "a7c1d2e3-0000-4000-8000-000000000011",
+			"name": "Brief organiser",
+			"type": "n8n-nodes-base.emailSend",
+			"typeVersion": 2.1,
+			"position": [
+				2260,
+				400
+			]
+		},
+		{
+			"parameters": {
+				"fromEmail": "={{ $('Settings').first().json.organiserEmail }}",
+				"toEmail": "={{ $('Settings').first().json.organiserEmail }}",
+				"subject": "=Letter not sent: {{ $('Decide place').first().json.name }}",
+				"emailFormat": "text",
+				"text": "=The letter for {{ $('Decide place').first().json.name }} ({{ $('Decide place').first().json.email }}) did not pass the PDF/UA check, so nothing was sent.\n\nTheir registration is saved as {{ $('Decide place').first().json.status }} for {{ $('Decide place').first().json.session }}.\nAccess needs: {{ $('Decide place').first().json.accessNeeds || 'none given' }}\n\nError: {{ $json.error }}\n\nFix the HTML in 'Build letter', then send the letter by hand.",
+				"options": {}
+			},
+			"id": "a7c1d2e3-0000-4000-8000-000000000012",
 			"name": "Alert organiser",
 			"type": "n8n-nodes-base.emailSend",
 			"typeVersion": 2.1,
 			"position": [
-				1168,
-				544
-			]
-		},
-		{
-			"parameters": {
-				"content": "## Form submission to an accessible PDF/UA confirmation\n\n**What it does:** A visitor fills in an n8n form. The workflow writes a confirmation letter as semantic HTML, renders it with PolyDoc as a tagged **PDF/UA-1** file, has PolyDoc check it against veraPDF's PDF/UA-1 profile, and emails it to the visitor. If the check fails, nothing is sent and the organiser gets the reason.\n\n**Who it's for:** Associations, schools, clinics and public bodies whose documents must work with screen readers.\n\n**Good to know:** veraPDF checks the machine-checkable rules only. Whether the alt text, reading order and headings make sense still needs a person.\n\n### Setup\n1. Edit **Settings**: organiser, organiser email, event, date, venue, language.\n2. Add your **PolyDoc API** credential (free key at dashboard.polydoc.tech).\n3. Add an **SMTP** credential to both email nodes.\n4. Activate the workflow and share the form's production URL.\n\nStart free: https://polydoc.tech",
-				"height": 500,
-				"width": 1340
-			},
-			"id": "b2c00000-0000-4000-8000-000000000007",
-			"name": "Read me first",
-			"type": "n8n-nodes-base.stickyNote",
-			"typeVersion": 1,
-			"position": [
-				208,
-				-464
-			]
-		},
-		{
-			"parameters": {
-				"content": "## 1. Collect\nThe form asks for name, email, session and any access requirements.",
-				"height": 292,
-				"width": 420,
-				"color": 4
-			},
-			"id": "b2c00000-0000-4000-8000-000000000008",
-			"name": "Section: Collect",
-			"type": "n8n-nodes-base.stickyNote",
-			"typeVersion": 1,
-			"position": [
-				208,
-				176
-			]
-		},
-		{
-			"parameters": {
-				"content": "## 2. Write the letter\nEscaped input, semantic HTML.",
-				"height": 292,
-				"width": 220,
-				"color": 4
-			},
-			"id": "b2c00000-0000-4000-8000-000000000009",
-			"name": "Section: Build",
-			"type": "n8n-nodes-base.stickyNote",
-			"typeVersion": 1,
-			"position": [
-				640,
-				176
-			]
-		},
-		{
-			"parameters": {
-				"content": "## 3. Render, verify, send\nPDF/UA-1 with `verify: true` (in *Advanced (JSON)*). A failure takes the lower path.",
-				"height": 412,
-				"width": 440,
-				"color": 4
-			},
-			"id": "b2c00000-0000-4000-8000-00000000000a",
-			"name": "Section: Render",
-			"type": "n8n-nodes-base.stickyNote",
-			"typeVersion": 1,
-			"position": [
-				880,
-				80
-			]
-		},
-		{
-			"parameters": {
-				"content": "**Edit Settings**: event details and the letter's language.",
-				"height": 80,
-				"width": 168,
-				"color": 7
-			},
-			"id": "b2c00000-0000-4000-8000-00000000000b",
-			"name": "Setup: settings",
-			"type": "n8n-nodes-base.stickyNote",
-			"typeVersion": 1,
-			"position": [
-				432,
-				480
-			]
-		},
-		{
-			"parameters": {
-				"content": "**Keep it checkable.** No decorative images or CSS backgrounds: they are not tagged and fail the check.",
-				"height": 102,
-				"width": 204,
-				"color": 7
-			},
-			"id": "b2c00000-0000-4000-8000-00000000000c",
-			"name": "Note: accessible HTML",
-			"type": "n8n-nodes-base.stickyNote",
-			"typeVersion": 1,
-			"position": [
-				640,
-				480
-			]
-		},
-		{
-			"parameters": {
-				"content": "**Add your PolyDoc API credential.** Sandbox mode works too: its watermark passes the PDF/UA check.",
-				"height": 138,
-				"width": 170,
-				"color": 7
-			},
-			"id": "b2c00000-0000-4000-8000-00000000000d",
-			"name": "Setup: PolyDoc key",
-			"type": "n8n-nodes-base.stickyNote",
-			"typeVersion": 1,
-			"position": [
-				880,
-				512
-			]
-		},
-		{
-			"parameters": {
-				"content": "**Add an SMTP credential.** The PDF goes to the address from the form.",
-				"height": 98,
-				"width": 172,
-				"color": 7
-			},
-			"id": "b2c00000-0000-4000-8000-00000000000e",
-			"name": "Setup: email",
-			"type": "n8n-nodes-base.stickyNote",
-			"typeVersion": 1,
-			"position": [
-				1360,
-				224
-			]
-		},
-		{
-			"parameters": {
-				"content": "**Check failed.** The API returned 422, so no PDF exists. The organiser gets the reason.",
-				"height": 80,
-				"width": 224,
-				"color": 7
-			},
-			"id": "b2c00000-0000-4000-8000-00000000000f",
-			"name": "Note: not sent",
-			"type": "n8n-nodes-base.stickyNote",
-			"typeVersion": 1,
-			"position": [
-				1360,
-				560
+				2040,
+				640
 			]
 		}
 	],
+	"pinData": {
+		"Registration form": [
+			{
+				"json": {
+					"Full name": "Alex Example",
+					"Email": "alex@example.com",
+					"Session": "Morning (10:00 to 12:30)",
+					"Letter language": "English",
+					"Access needs": [
+						"Step-free access"
+					],
+					"Anything else we should know?": "I use a wheelchair and arrive by taxi.",
+					"submittedAt": "2027-02-01T09:30:00.000+01:00",
+					"formMode": "production"
+				}
+			}
+		]
+	},
 	"connections": {
 		"Registration form": {
 			"main": [
@@ -352,14 +687,65 @@
 			"main": [
 				[
 					{
-						"node": "Build accessible HTML",
+						"node": "Look up session",
 						"type": "main",
 						"index": 0
 					}
 				]
 			]
 		},
-		"Build accessible HTML": {
+		"Look up session": {
+			"main": [
+				[
+					{
+						"node": "Decide place",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Decide place": {
+			"main": [
+				[
+					{
+						"node": "New registration?",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"New registration?": {
+			"main": [
+				[
+					{
+						"node": "Save registration",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "Build letter",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Save registration": {
+			"main": [
+				[
+					{
+						"node": "Build letter",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Build letter": {
 			"main": [
 				[
 					{
@@ -374,7 +760,12 @@
 			"main": [
 				[
 					{
-						"node": "Email confirmation",
+						"node": "Email letter",
+						"type": "main",
+						"index": 0
+					},
+					{
+						"node": "Needs to brief?",
 						"type": "main",
 						"index": 0
 					}
@@ -387,25 +778,22 @@
 					}
 				]
 			]
+		},
+		"Needs to brief?": {
+			"main": [
+				[
+					{
+						"node": "Brief organiser",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
 		}
 	},
 	"active": false,
 	"settings": {
 		"executionOrder": "v1"
-	},
-	"pinData": {
-		"Registration form": [
-			{
-				"json": {
-					"Full name": "Alex Example",
-					"Email": "alex@example.com",
-					"Session": "Morning (10:00 to 12:30)",
-					"Access requirements": "Step-free access",
-					"submittedAt": "2026-12-11T10:00:00.000+01:00",
-					"formMode": "test"
-				}
-			}
-		]
 	},
 	"meta": {}
 }
