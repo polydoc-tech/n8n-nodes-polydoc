@@ -3,209 +3,81 @@
 	"nodes": [
 		{
 			"parameters": {
-				"content": "## Event registration desk with accessible PDF/UA letters\n\n### Quick overview\nFor associations, schools, universities and public bodies that run events with limited seats and must send documents a screen reader can read. Each registration gets a tagged **PDF/UA-1** letter that PolyDoc checks against veraPDF's PDF/UA-1 profile before it is sent.\n\n### How it works\n1. An n8n form collects name, email, session, letter language and access needs.\n2. A data table holds every registration. The workflow counts the session's confirmed seats: a free seat is confirmed, a full session goes to the waiting list with its position. Registering twice keeps the first place and resends the letter.\n3. The letter is written as semantic HTML in English or German, then rendered and verified by PolyDoc and emailed to the attendee.\n4. Access needs go to the organiser as a separate brief. A letter that fails the check is not sent: the organiser gets the reason.\n\n### Setup\n1. Create a data table named `event_registrations` with the string columns `email`, `name`, `session`, `status`, `language` and `accessNeeds`.\n2. Edit **Settings**: organiser, email, event, date, venue, seats per session. Edit the session names in the form.\n3. Add a **PolyDoc API** credential (free key at dashboard.polydoc.tech) and an **SMTP** credential on the three email nodes.\n4. Activate the workflow and share the form's production URL.\n\n### Requirements\nCommunity node `n8n-nodes-polydoc`, tested with 0.1.9 on n8n 3.5.6. It is verified by n8n, so it installs on n8n Cloud and self-hosted: **Settings > Community Nodes > Install**. Guide: https://www.npmjs.com/package/n8n-nodes-polydoc\n\n**Good to know:** veraPDF checks the machine-checkable rules only. Whether headings, reading order and wording make sense still needs a person. Two registrations for the last seat in the same second can both be confirmed: keep a seat in reserve if that matters.\n\nStart free: https://polydoc.tech",
+				"content": "## Event registration desk with accessible PDF/UA letters\n\n### How it works\nFor associations, schools and public bodies that run events with limited seats and must send documents a screen reader can read.\n1. An n8n form collects name, email, session, letter language and access needs.\n2. A data table holds every registration. A free seat is confirmed, a full session goes to the waiting list with its position. Registering twice keeps the first place and resends the letter.\n3. The letter is written as semantic HTML in English or German. PolyDoc renders it as tagged **PDF/UA-1** and checks it against veraPDF's PDF/UA-1 profile before it is emailed.\n4. New or changed access needs go to the organiser as a separate brief. A letter that fails the check is not sent: the organiser gets the reason.\n\nveraPDF checks only machine-checkable rules: a person still judges headings, reading order and wording. Two registrations for the last seat in the same second can both be confirmed: keep a seat in reserve.\n\n### Setup\n1. Install the community node `n8n-nodes-polydoc`, tested with 0.1.9 on n8n 3.5.6. Verified by n8n, it installs on n8n Cloud and self-hosted under **Settings > Community Nodes**: https://www.npmjs.com/package/n8n-nodes-polydoc\n2. Create a data table named `event_registrations` with the string columns `email`, `name`, `session`, `status`, `language` and `accessNeeds`.\n3. Fill in **Settings** (organiser, event, seats per session) and the session names in the form.\n4. Add a **PolyDoc API** credential (free key at dashboard.polydoc.tech, sandbox mode works) and an **SMTP** credential on the three email nodes.\n5. Activate the workflow and share the form's production URL.\n\n### Customization\nChange the wording or add a language in **Build letter**. Avoid decorative images and CSS backgrounds: they are untagged and fail the check.",
 				"height": 880,
-				"width": 500
+				"width": 480
 			},
 			"id": "a7c1d2e3-0000-4000-8000-000000000013",
 			"name": "Read me first",
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				-320,
-				-32
+				-368,
+				0
 			]
 		},
 		{
 			"parameters": {
-				"content": "## 1. Collect\nThe form and every value you may change.",
-				"height": 300,
-				"width": 420,
-				"color": 4
+				"content": "## Collect the registration\nThe form takes the details. **Settings** holds the event, the organiser and the seats per session.",
+				"height": 480,
+				"width": 416,
+				"color": 7
 			},
 			"id": "a7c1d2e3-0000-4000-8000-000000000014",
 			"name": "Section: Collect",
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				208,
-				176
+				192,
+				0
 			]
 		},
 		{
 			"parameters": {
-				"content": "## 2. Check the seat\nCount confirmed seats, catch repeat registrations, save new ones.",
-				"height": 444,
-				"width": 860,
-				"color": 4
+				"content": "## Check the seat\nCounts the session's confirmed seats. A new registration is saved, a repeat keeps its first place.",
+				"height": 480,
+				"width": 848,
+				"color": 7
 			},
 			"id": "a7c1d2e3-0000-4000-8000-000000000015",
 			"name": "Section: Seat",
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				656,
-				32
+				640,
+				0
 			]
 		},
 		{
 			"parameters": {
-				"content": "## 3. Write the letter\nSemantic HTML, EN or DE.",
-				"height": 300,
-				"width": 200,
-				"color": 4
+				"content": "## Write and render the letter\nSemantic HTML in English or German. PolyDoc renders PDF/UA-1 with `verify: true` in *Advanced (JSON)*.",
+				"height": 480,
+				"width": 416,
+				"color": 7
 			},
 			"id": "a7c1d2e3-0000-4000-8000-000000000016",
 			"name": "Section: Letter",
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				1536,
-				176
+				1520,
+				0
 			]
 		},
 		{
 			"parameters": {
-				"content": "## 4. Render, verify, send\nPDF/UA-1 with `verify: true` (in *Advanced (JSON)*). A failed check takes the lowest path.",
-				"height": 776,
-				"width": 876,
-				"color": 4
+				"content": "## Send the letter and alerts\nThe letter goes to the attendee, new access needs to the organiser. A failed check (HTTP 422) sends the reason instead.",
+				"height": 800,
+				"width": 400,
+				"color": 7
 			},
 			"id": "a7c1d2e3-0000-4000-8000-000000000017",
 			"name": "Section: Send",
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				1760,
-				32
-			]
-		},
-		{
-			"parameters": {
-				"content": "**Edit Settings**: event details and `seatsPerSession`.",
-				"height": 80,
-				"width": 180,
-				"color": 7
-			},
-			"id": "a7c1d2e3-0000-4000-8000-000000000018",
-			"name": "Setup: settings",
-			"type": "n8n-nodes-base.stickyNote",
-			"typeVersion": 1,
-			"position": [
-				432,
-				496
-			]
-		},
-		{
-			"parameters": {
-				"content": "**Create the data table** `event_registrations` first. Setup step 1 lists its columns.",
-				"height": 82,
-				"width": 220,
-				"color": 7
-			},
-			"id": "a7c1d2e3-0000-4000-8000-000000000019",
-			"name": "Setup: data table",
-			"type": "n8n-nodes-base.stickyNote",
-			"typeVersion": 1,
-			"position": [
-				656,
-				496
-			]
-		},
-		{
-			"parameters": {
-				"content": "**Registered before?** No new row: the letter is resent with the saved status.",
-				"height": 80,
-				"width": 220,
-				"color": 7
-			},
-			"id": "a7c1d2e3-0000-4000-8000-000000000020",
-			"name": "Note: repeat",
-			"type": "n8n-nodes-base.stickyNote",
-			"typeVersion": 1,
-			"position": [
-				1104,
-				496
-			]
-		},
-		{
-			"parameters": {
-				"content": "**Keep it checkable.** No decorative images or CSS backgrounds: they are not tagged and fail the check.",
-				"height": 108,
-				"width": 200,
-				"color": 7
-			},
-			"id": "a7c1d2e3-0000-4000-8000-000000000021",
-			"name": "Note: accessible HTML",
-			"type": "n8n-nodes-base.stickyNote",
-			"typeVersion": 1,
-			"position": [
-				1536,
-				496
-			]
-		},
-		{
-			"parameters": {
-				"content": "**Add your PolyDoc API credential.** Sandbox mode works too: its watermark passes the PDF/UA check.",
-				"height": 118,
-				"width": 168,
-				"color": 7
-			},
-			"id": "a7c1d2e3-0000-4000-8000-000000000022",
-			"name": "Setup: PolyDoc key",
-			"type": "n8n-nodes-base.stickyNote",
-			"typeVersion": 1,
-			"position": [
-				1776,
-				176
-			]
-		},
-		{
-			"parameters": {
-				"content": "**Add an SMTP credential** to all three email nodes.",
-				"height": 80,
-				"width": 172,
-				"color": 7
-			},
-			"id": "a7c1d2e3-0000-4000-8000-000000000023",
-			"name": "Setup: email",
-			"type": "n8n-nodes-base.stickyNote",
-			"typeVersion": 1,
-			"position": [
-				2256,
-				160
-			]
-		},
-		{
-			"parameters": {
-				"content": "Sent when access needs are new or changed.",
-				"height": 80,
-				"width": 156,
-				"color": 7
-			},
-			"id": "a7c1d2e3-0000-4000-8000-000000000024",
-			"name": "Note: brief",
-			"type": "n8n-nodes-base.stickyNote",
-			"typeVersion": 1,
-			"position": [
-				2464,
-				416
-			]
-		},
-		{
-			"parameters": {
-				"content": "**Check failed.** HTTP 422, no PDF exists. The organiser gets the reason.",
-				"height": 94,
-				"width": 172,
-				"color": 7
-			},
-			"id": "a7c1d2e3-0000-4000-8000-000000000025",
-			"name": "Note: not sent",
-			"type": "n8n-nodes-base.stickyNote",
-			"typeVersion": 1,
-			"position": [
-				2256,
-				640
+				2016,
+				0
 			]
 		},
 		{
