@@ -13,7 +13,7 @@
 			"typeVersion": 1,
 			"position": [
 				-320,
-				-40
+				-32
 			]
 		},
 		{
@@ -44,7 +44,7 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				648,
+				656,
 				32
 			]
 		},
@@ -60,15 +60,15 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				1528,
+				1536,
 				176
 			]
 		},
 		{
 			"parameters": {
 				"content": "## 4. Render, verify, send\nPDF/UA-1 with `verify: true` (in *Advanced (JSON)*). A failed check takes the lowest path.",
-				"height": 760,
-				"width": 700,
+				"height": 776,
+				"width": 876,
 				"color": 4
 			},
 			"id": "a7c1d2e3-0000-4000-8000-000000000017",
@@ -76,14 +76,14 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				1748,
+				1760,
 				32
 			]
 		},
 		{
 			"parameters": {
 				"content": "**Edit Settings**: event details and `seatsPerSession`.",
-				"height": 110,
+				"height": 80,
 				"width": 180,
 				"color": 7
 			},
@@ -92,14 +92,14 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				430,
-				488
+				432,
+				496
 			]
 		},
 		{
 			"parameters": {
 				"content": "**Create the data table** `event_registrations` first. Setup step 1 lists its columns.",
-				"height": 130,
+				"height": 82,
 				"width": 220,
 				"color": 7
 			},
@@ -108,14 +108,14 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				648,
-				488
+				656,
+				496
 			]
 		},
 		{
 			"parameters": {
 				"content": "**Registered before?** No new row: the letter is resent with the saved status.",
-				"height": 110,
+				"height": 80,
 				"width": 220,
 				"color": 7
 			},
@@ -124,14 +124,14 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				1100,
-				488
+				1104,
+				496
 			]
 		},
 		{
 			"parameters": {
 				"content": "**Keep it checkable.** No decorative images or CSS backgrounds: they are not tagged and fail the check.",
-				"height": 140,
+				"height": 108,
 				"width": 200,
 				"color": 7
 			},
@@ -140,15 +140,15 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				1528,
-				488
+				1536,
+				496
 			]
 		},
 		{
 			"parameters": {
 				"content": "**Add your PolyDoc API credential.** Sandbox mode works too: its watermark passes the PDF/UA check.",
-				"height": 150,
-				"width": 200,
+				"height": 118,
+				"width": 168,
 				"color": 7
 			},
 			"id": "a7c1d2e3-0000-4000-8000-000000000022",
@@ -156,14 +156,14 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				1760,
-				136
+				1776,
+				176
 			]
 		},
 		{
 			"parameters": {
 				"content": "**Add an SMTP credential** to all three email nodes.",
-				"height": 110,
+				"height": 80,
 				"width": 172,
 				"color": 7
 			},
@@ -172,15 +172,15 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				2260,
+				2256,
 				160
 			]
 		},
 		{
 			"parameters": {
 				"content": "Sent when access needs are new or changed.",
-				"height": 96,
-				"width": 172,
+				"height": 80,
+				"width": 156,
 				"color": 7
 			},
 			"id": "a7c1d2e3-0000-4000-8000-000000000024",
@@ -188,14 +188,14 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				2260,
-				540
+				2464,
+				416
 			]
 		},
 		{
 			"parameters": {
 				"content": "**Check failed.** HTTP 422, no PDF exists. The organiser gets the reason.",
-				"height": 110,
+				"height": 94,
 				"width": 172,
 				"color": 7
 			},
@@ -204,8 +204,8 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				2260,
-				652
+				2256,
+				640
 			]
 		},
 		{
@@ -345,7 +345,7 @@
 			"type": "n8n-nodes-base.set",
 			"typeVersion": 3.4,
 			"position": [
-				460,
+				464,
 				320
 			]
 		},
@@ -378,7 +378,7 @@
 			"type": "n8n-nodes-base.dataTable",
 			"typeVersion": 1.1,
 			"position": [
-				680,
+				688,
 				320
 			],
 			"alwaysOutputData": true
@@ -392,7 +392,7 @@
 			"type": "n8n-nodes-base.code",
 			"typeVersion": 2,
 			"position": [
-				900,
+				896,
 				320
 			]
 		},
@@ -514,7 +514,7 @@
 			"type": "n8n-nodes-base.dataTable",
 			"typeVersion": 1.1,
 			"position": [
-				1340,
+				1344,
 				160
 			]
 		},
@@ -527,7 +527,7 @@
 			"type": "n8n-nodes-base.code",
 			"typeVersion": 2,
 			"position": [
-				1560,
+				1568,
 				320
 			]
 		},
@@ -557,7 +557,7 @@
 			"type": "n8n-nodes-polydoc.polyDoc",
 			"typeVersion": 1,
 			"position": [
-				1780,
+				1792,
 				320
 			],
 			"onError": "continueErrorOutput"
@@ -578,7 +578,7 @@
 			"type": "n8n-nodes-base.emailSend",
 			"typeVersion": 2.1,
 			"position": [
-				2040,
+				2064,
 				160
 			]
 		},
@@ -612,7 +612,7 @@
 			"type": "n8n-nodes-base.if",
 			"typeVersion": 2.2,
 			"position": [
-				2040,
+				2064,
 				400
 			]
 		},
@@ -630,7 +630,7 @@
 			"type": "n8n-nodes-base.emailSend",
 			"typeVersion": 2.1,
 			"position": [
-				2260,
+				2272,
 				400
 			]
 		},
@@ -648,7 +648,7 @@
 			"type": "n8n-nodes-base.emailSend",
 			"typeVersion": 2.1,
 			"position": [
-				2040,
+				2064,
 				640
 			]
 		}
