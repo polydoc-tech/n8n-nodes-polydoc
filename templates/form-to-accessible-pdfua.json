@@ -19,7 +19,7 @@
 		{
 			"parameters": {
 				"content": "## Collect the registration\nThe form takes the details. **Settings** holds the event, the organiser and the seats per session.",
-				"height": 480,
+				"height": 496,
 				"width": 416,
 				"color": 7
 			},
@@ -35,7 +35,7 @@
 		{
 			"parameters": {
 				"content": "## Check the seat\nCounts the session's confirmed seats. A new registration is saved, a repeat keeps its first place.",
-				"height": 480,
+				"height": 496,
 				"width": 848,
 				"color": 7
 			},
@@ -51,7 +51,7 @@
 		{
 			"parameters": {
 				"content": "## Write and render the letter\nSemantic HTML in English or German. PolyDoc renders PDF/UA-1 with `verify: true` in *Advanced (JSON)*.",
-				"height": 480,
+				"height": 496,
 				"width": 416,
 				"color": 7
 			},
