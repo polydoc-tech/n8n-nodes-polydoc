@@ -15,6 +15,9 @@ without a tag. Dates are the npm publish date, in UTC.
 - When the PolyDoc API refuses a request, the node shows the API's own message. Before, n8n
   showed a generic text such as "Your request is invalid or could not be processed by the
   service". This also makes the field names added in 0.1.8 visible inside n8n.
+- Generate E-Invoice no longer offers the profiles Minimum and Basic WL. The PolyDoc API
+  refuses both, so a workflow that uses one already fails: choose Basic, EN 16931 or
+  Extended instead.
 
 ## 0.1.9 - 2026-12-14
 

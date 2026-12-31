@@ -154,10 +154,8 @@ export class PolyDoc implements INodeType {
 				required: true,
 				options: [
 					{ name: 'Basic', value: 'basic' },
-					{ name: 'Basic WL', value: 'basicwl' },
 					{ name: 'EN 16931', value: 'en16931' },
 					{ name: 'Extended', value: 'extended' },
-					{ name: 'Minimum', value: 'minimum' },
 				],
 				default: 'en16931',
 				displayOptions: { show: { operation: ['einvoice'] } },

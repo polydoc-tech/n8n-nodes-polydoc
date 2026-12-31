@@ -29,6 +29,13 @@ describe('package description', () => {
 		}
 	});
 
+	// The profiles https://docs.polydoc.tech/api-reference/ lists; the API refuses any other.
+	it('offers only the e-invoice profiles the API accepts', () => {
+		const profile = new PolyDoc().description.properties.find((p) => p.name === 'eInvoiceProfile');
+		const values = (profile?.options ?? []).map((o) => ('value' in o ? o.value : undefined));
+		expect(values).toEqual(['basic', 'en16931', 'extended']);
+	});
+
 	it('the codex file names the node by package and node name', () => {
 		const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { name: string };
 		const codex = JSON.parse(
