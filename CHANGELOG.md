@@ -4,6 +4,18 @@ This file starts at 0.1.7. The changes of earlier versions are in the git histor
 the version tags (https://github.com/polydoc-tech/n8n-nodes-polydoc/tags). 0.1.0 is on npm
 without a tag. Dates are the npm publish date, in UTC.
 
+## 0.1.10 - 2026-12-31
+
+- HTML/URL to PDF has a PDF/A (Archiving) field with the levels PDF/A-1b, PDF/A-2b and
+  PDF/A-3b. HTML/URL to PDF and Generate E-Invoice have a PDF/UA (Accessible PDF) switch.
+  Before, both options needed Advanced (JSON). Workflows that set them there keep working,
+  and Advanced (JSON) wins over the fields.
+- Verify PDF/A and Verify PDF/UA have PolyDoc check the PDF with veraPDF. If it breaks a
+  rule, the node returns an error that lists the failed rules, and no PDF.
+- When the PolyDoc API refuses a request, the node shows the API's own message. Before, n8n
+  showed a generic text such as "Your request is invalid or could not be processed by the
+  service". This also makes the field names added in 0.1.8 visible inside n8n.
+
 ## 0.1.9 - 2026-12-14
 
 - The node and its credential have an icon for n8n's light and dark themes. The credential

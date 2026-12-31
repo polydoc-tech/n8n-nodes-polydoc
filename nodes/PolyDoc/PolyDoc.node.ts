@@ -16,6 +16,7 @@ import {
 	polyDocApiRequest,
 	type PolyDocOperation,
 	type PolyDocParams,
+	type PolyDocPdfaLevel,
 	type PolyDocSourceType,
 } from './GenericFunctions';
 
@@ -180,6 +181,58 @@ export class PolyDoc implements INodeType {
 				default: false,
 				displayOptions: { show: { operation: ['einvoice'] } },
 				description: 'Whether to verify PDF/A and e-invoice compliance (returns an error if it fails)',
+			},
+
+			// ─── PDF/A and PDF/UA ──────────────────────────────────────────────
+			{
+				displayName: 'PDF/A (Archiving)',
+				name: 'pdfaLevel',
+				type: 'options',
+				options: [
+					{ name: 'Off', value: '' },
+					{
+						name: 'PDF/A-1b',
+						value: '1b',
+						description: 'The strictest level: transparency is not allowed',
+					},
+					{ name: 'PDF/A-2b', value: '2b', description: 'Allows transparency' },
+					{
+						name: 'PDF/A-3b',
+						value: '3b',
+						description: 'Allows transparency and embedded files',
+					},
+				],
+				default: '',
+				displayOptions: { show: { operation: ['pdf'] } },
+				description:
+					'The PDF/A level to convert the PDF to, for long-term archiving. Best-effort unless Verify PDF/A is on.',
+			},
+			{
+				displayName: 'Verify PDF/A',
+				name: 'pdfaVerify',
+				type: 'boolean',
+				default: false,
+				displayOptions: { show: { operation: ['pdf'], pdfaLevel: ['1b', '2b', '3b'] } },
+				description:
+					'Whether to check the PDF against the chosen PDF/A level with veraPDF. If it fails, the node returns an error that lists the failed rules, and no PDF.',
+			},
+			{
+				displayName: 'PDF/UA (Accessible PDF)',
+				name: 'pdfua',
+				type: 'boolean',
+				default: false,
+				displayOptions: { show: { operation: ['pdf', 'einvoice'] } },
+				description:
+					'Whether to make a tagged PDF that targets PDF/UA-1, for screen readers. Best-effort unless Verify PDF/UA is on.',
+			},
+			{
+				displayName: 'Verify PDF/UA',
+				name: 'pdfuaVerify',
+				type: 'boolean',
+				default: false,
+				displayOptions: { show: { operation: ['pdf', 'einvoice'], pdfua: [true] } },
+				description:
+					'Whether to check the PDF against PDF/UA-1 with veraPDF. If it fails, the node returns an error that lists the failed rules, and no PDF. A person still has to judge alt text and reading order.',
 			},
 
 			// ─── PDF options ───────────────────────────────────────────────────
@@ -444,7 +497,7 @@ export class PolyDoc implements INodeType {
 						name: 'advancedOptions',
 						type: 'json',
 						default: '{}',
-						description: 'Raw fields deep-merged into the request body for any API option not exposed above (e.g. pdf.watermark, pdf.pdfa, pdf.pdfua, render, request)',
+						description: 'Raw fields deep-merged into the request body for any API option not exposed above (e.g. pdf.watermark, pdf.encryption, render, request)',
 					},
 				],
 			},
@@ -484,6 +537,13 @@ export class PolyDoc implements INodeType {
 
 				if (operation === 'pdf' || operation === 'einvoice') {
 					params.pdfOptions = this.getNodeParameter('pdfOptions', i, {}) as IDataObject;
+					params.pdfua = this.getNodeParameter('pdfua', i, false) as boolean;
+					params.pdfuaVerify = this.getNodeParameter('pdfuaVerify', i, false) as boolean;
+				}
+				// An e-invoice is always PDF/A-3b, and its own Verify field checks it.
+				if (operation === 'pdf') {
+					params.pdfaLevel = (this.getNodeParameter('pdfaLevel', i, '') as PolyDocPdfaLevel) || undefined;
+					params.pdfaVerify = this.getNodeParameter('pdfaVerify', i, false) as boolean;
 				}
 				if (operation === 'screenshot') {
 					params.screenshotOptions = this.getNodeParameter(
@@ -560,6 +620,12 @@ export class PolyDoc implements INodeType {
 						pairedItem: { item: i },
 					});
 					continue;
+				}
+				// n8n's request helper already threw a NodeApiError, and the constructor hands that
+				// one back unchanged, so the message and the item index have to be set on it first.
+				if (error instanceof NodeApiError) {
+					if (apiMessage) error.message = apiMessage;
+					error.context.itemIndex = i;
 				}
 				throw new NodeApiError(
 					this.getNode(),

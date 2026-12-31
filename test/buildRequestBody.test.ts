@@ -42,6 +42,22 @@ describe('buildRequestBody', () => {
 		expect(r.body.templateData).toEqual({ invoice_number: 'INV-1' });
 	});
 
+	it('Advanced (JSON) wins over the PDF/A and PDF/UA fields', () => {
+		const r = buildRequestBody(
+			base({
+				pdfaLevel: '2b',
+				pdfaVerify: true,
+				pdfua: true,
+				advanced: { pdf: { pdfa: { level: '3b' }, watermark: { source: 'DRAFT', type: 'text' } } },
+			}),
+		);
+		expect(r.body.pdf).toEqual({
+			pdfa: { level: '3b', verify: true },
+			pdfua: { verify: false },
+			watermark: { source: 'DRAFT', type: 'text' },
+		});
+	});
+
 	it('omits empty templateData', () => {
 		const r = buildRequestBody(base({ sourceType: 'template', templateId: 'x', templateData: {} }));
 		expect(r.body).not.toHaveProperty('templateData');
@@ -184,6 +200,7 @@ describe('mergeDeep', () => {
 });
 
 describe('extractApiErrorMessage', () => {
+	const thrown = (data: unknown) => ({ cause: { response: { data } } });
 	const envelope = {
 		success: false,
 		message: 'Request validation failed. Please check the request body against the API documentation.',
@@ -192,22 +209,26 @@ describe('extractApiErrorMessage', () => {
 	};
 
 	it('appends the validation details to the message', () => {
-		expect(extractApiErrorMessage({ response: { body: envelope } })).toBe(
+		expect(extractApiErrorMessage(thrown(envelope))).toBe(
 			"Request validation failed. Please check the request body against the API documentation. (eInvoice.invoice.issueDate: must have required property 'issueDate')",
 		);
 	});
 
 	it('joins several details with a semicolon', () => {
 		const body = { ...envelope, details: [{ path: 'a', message: 'bad' }, { path: 'b', message: 'worse' }] };
-		expect(extractApiErrorMessage({ response: { body: body } })).toBe('Request validation failed. Please check the request body against the API documentation. (a: bad; b: worse)');
+		expect(extractApiErrorMessage(thrown(body))).toBe('Request validation failed. Please check the request body against the API documentation. (a: bad; b: worse)');
 	});
 
 	it('reads the details from a body that arrives as bytes', () => {
-		expect(extractApiErrorMessage({ response: { body: Buffer.from(JSON.stringify(envelope)) } })).toContain('(eInvoice.invoice.issueDate: ');
+		expect(extractApiErrorMessage(thrown(Buffer.from(JSON.stringify(envelope))))).toContain('(eInvoice.invoice.issueDate: ');
+	});
+
+	it('leaves an answer that is not JSON to n8n, such as an HTML error page of the CDN', () => {
+		expect(extractApiErrorMessage(thrown(Buffer.from('<html><h1>502 Bad Gateway</h1></html>')))).toBeUndefined();
 	});
 
 	it('keeps the plain message when there are no details', () => {
-		expect(extractApiErrorMessage({ response: { body: { message: 'Too many requests.', details: [] } } })).toBe('Too many requests.');
-		expect(extractApiErrorMessage({ response: { body: { error: 'Bad Request' } } })).toBe('Bad Request');
+		expect(extractApiErrorMessage(thrown({ message: 'Too many requests.', details: [] }))).toBe('Too many requests.');
+		expect(extractApiErrorMessage(thrown({ error: 'Bad Request' }))).toBe('Bad Request');
 	});
 });
