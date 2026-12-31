@@ -1,6 +1,6 @@
 # n8n-nodes-polydoc
 
-An [n8n](https://n8n.io) community node for [PolyDoc](https://polydoc.tech) - a REST API that converts HTML or URLs to **PDF**, captures **screenshots**, and generates **e-invoices** (Factur-X / ZUGFeRD hybrid PDF/A-3).
+An [n8n](https://n8n.io) community node for [PolyDoc](https://polydoc.tech), an EU-hosted REST API that converts HTML or URLs to **PDF** and captures **screenshots**, with best-effort **PDF/A** and **PDF/UA** output and an optional veraPDF check.
 
 One node, three operations:
 
