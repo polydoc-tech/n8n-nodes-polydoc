@@ -9,6 +9,7 @@ export const DEFAULT_BASE_URL = 'https://api.polydoc.tech';
 
 export type PolyDocOperation = 'pdf' | 'screenshot' | 'einvoice';
 export type PolyDocSourceType = 'url' | 'html' | 'template';
+export type PolyDocPdfaLevel = '1b' | '2b' | '3b';
 export type PolyDocDeliveryMode = 'download' | 'cloudStorage' | 'webhook';
 
 export interface PolyDocParams {
@@ -23,6 +24,10 @@ export interface PolyDocParams {
 	timeout?: number;
 	/** PDF UI options collection: format, landscape, printBackground, scale, pageRanges, outline, tagged, margin* */
 	pdfOptions?: IDataObject;
+	pdfaLevel?: PolyDocPdfaLevel;
+	pdfaVerify?: boolean;
+	pdfua?: boolean;
+	pdfuaVerify?: boolean;
 	/** Screenshot UI options: imageType, fullPage, quality, viewportWidth, viewportHeight, devicePixelRatio */
 	screenshotOptions?: IDataObject;
 	eInvoiceStandard?: 'facturx' | 'zugferd';
@@ -99,6 +104,17 @@ function buildLayout(opts: IDataObject): IDataObject | undefined {
 	return Object.keys(layout).length > 0 ? layout : undefined;
 }
 
+function buildPdf(params: PolyDocParams): IDataObject | undefined {
+	const pdf: IDataObject = {};
+	if (params.pdfaLevel) pdf.pdfa = { level: params.pdfaLevel, verify: params.pdfaVerify ?? false };
+	if (params.pdfua) pdf.pdfua = { verify: params.pdfuaVerify ?? false };
+	// `eInvoice.verify` checks the file before the PDF/UA step rewrites it. `pdf.pdfa.verify`
+	// checks PDF/A on the file that is returned.
+	if (params.operation === 'einvoice' && params.pdfua && params.eInvoiceVerify)
+		pdf.pdfa = { level: '3b', verify: true };
+	return Object.keys(pdf).length > 0 ? pdf : undefined;
+}
+
 function buildScreenshot(opts: IDataObject): IDataObject | undefined {
 	const shot: IDataObject = {};
 	if (typeof opts.imageType === 'string' && opts.imageType !== '') shot.type = opts.imageType;
@@ -130,6 +146,8 @@ export function buildRequestBody(params: PolyDocParams): PolyDocRequest {
 	if (params.operation === 'pdf' || params.operation === 'einvoice') {
 		const layout = params.pdfOptions ? buildLayout(params.pdfOptions) : undefined;
 		if (layout) body.layout = layout;
+		const pdf = buildPdf(params);
+		if (pdf) body.pdf = pdf;
 	}
 
 	if (params.operation === 'screenshot') {
@@ -221,26 +239,37 @@ function formatValidationDetails(details: unknown): string | undefined {
 	return parts.length > 0 ? parts.join('; ') : undefined;
 }
 
+/** The rules a failed PDF/A or PDF/UA check lists, from the 422's `pdfa` or `pdfua` object. */
+function failedRules(payload: IDataObject): string | undefined {
+	const check = [payload.pdfa, payload.pdfua].find(isPlainObject);
+	if (!Array.isArray(check?.failures) || check.failures.length === 0) return undefined;
+	const rules = check.failures.map((rule, i) => `(${i + 1}) ${rule}`);
+	return `Failed rules: ${rules.join(' ')}`;
+}
+
 /**
- * Best-effort extraction of PolyDoc's `{ error, message }` from a thrown HTTP
- * error, including the binary path where the error body arrives as bytes.
+ * PolyDoc's own message from a thrown HTTP error, with the invalid fields or the failed
+ * PDF/A or PDF/UA rules. n8n's request helper throws a NodeApiError whose `cause` is the
+ * axios error, so the answer is in `cause.response.data`: bytes for a download, parsed
+ * JSON otherwise.
  */
 export function extractApiErrorMessage(error: unknown): string | undefined {
-	const err = error as { response?: { body?: unknown }; cause?: { error?: unknown } } | undefined;
-	let payload: unknown = err?.response?.body;
+	const err = error as { cause?: { response?: { data?: unknown } } } | undefined;
+	let payload: unknown = err?.cause?.response?.data;
 	if (payload instanceof ArrayBuffer) payload = Buffer.from(payload).toString('utf8');
 	if (Buffer.isBuffer(payload)) payload = payload.toString('utf8');
 	if (typeof payload === 'string') {
-		const text = payload;
 		try {
-			payload = JSON.parse(text);
+			payload = JSON.parse(payload);
 		} catch {
-			return text || undefined;
+			return undefined;
 		}
 	}
 	if (isPlainObject(payload)) {
 		const message =
 			typeof payload.message === 'string' ? payload.message : typeof payload.error === 'string' ? payload.error : undefined;
+		const rules = failedRules(payload);
+		if (message && rules) return `${message} ${rules}`;
 		const details = formatValidationDetails(payload.details);
 		if (!details) return message;
 		return message ? `${message} (${details})` : details;
