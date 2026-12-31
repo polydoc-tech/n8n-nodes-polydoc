@@ -108,6 +108,10 @@ function buildPdf(params: PolyDocParams): IDataObject | undefined {
 	const pdf: IDataObject = {};
 	if (params.pdfaLevel) pdf.pdfa = { level: params.pdfaLevel, verify: params.pdfaVerify ?? false };
 	if (params.pdfua) pdf.pdfua = { verify: params.pdfuaVerify ?? false };
+	// `eInvoice.verify` checks the file before the PDF/UA step rewrites it. `pdf.pdfa.verify`
+	// checks PDF/A on the file that is returned.
+	if (params.operation === 'einvoice' && params.pdfua && params.eInvoiceVerify)
+		pdf.pdfa = { level: '3b', verify: true };
 	return Object.keys(pdf).length > 0 ? pdf : undefined;
 }
 

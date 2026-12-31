@@ -540,7 +540,7 @@ export class PolyDoc implements INodeType {
 					params.pdfua = this.getNodeParameter('pdfua', i, false) as boolean;
 					params.pdfuaVerify = this.getNodeParameter('pdfuaVerify', i, false) as boolean;
 				}
-				// An e-invoice is always PDF/A-3b, and its own Verify field checks it.
+				// An e-invoice is always PDF/A-3b, so there is no level to choose.
 				if (operation === 'pdf') {
 					params.pdfaLevel = (this.getNodeParameter('pdfaLevel', i, '') as PolyDocPdfaLevel) || undefined;
 					params.pdfaVerify = this.getNodeParameter('pdfaVerify', i, false) as boolean;

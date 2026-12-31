@@ -42,6 +42,17 @@ describe('buildRequestBody', () => {
 		expect(r.body.templateData).toEqual({ invoice_number: 'INV-1' });
 	});
 
+	it('E-Invoice with Verify and PDF/UA asks for a PDF/A check of the final file', () => {
+		const einvoice = { operation: 'einvoice' as const, invoice: {}, pdfua: true };
+		expect(buildRequestBody(base({ ...einvoice, eInvoiceVerify: true })).body.pdf).toEqual({
+			pdfa: { level: '3b', verify: true },
+			pdfua: { verify: false },
+		});
+		expect(buildRequestBody(base({ ...einvoice, eInvoiceVerify: false })).body.pdf).toEqual({
+			pdfua: { verify: false },
+		});
+	});
+
 	it('Advanced (JSON) wins over the PDF/A and PDF/UA fields', () => {
 		const r = buildRequestBody(
 			base({
