@@ -38,7 +38,7 @@ export class PolyDoc implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"]}}',
-		description: 'Convert HTML or URLs to PDF, capture screenshots, and generate EU e-invoices',
+		description: 'Convert HTML or URLs to PDF and capture screenshots, with best-effort PDF/A and PDF/UA output',
 		defaults: {
 			name: 'PolyDoc',
 		},
